@@ -7,7 +7,7 @@
 <meta name="description" content="Upload a voice recording and see, second by second, whether parts of it look AI-generated and why.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!--
   AWAAZ — frontend for PS 02 (Deepfake voice detection)
   ------------------------------------------------------------
@@ -92,14 +92,24 @@ a{color:var(--bone)}
 /* ---------- layout ---------- */
 main{position:relative;z-index:2;min-height:100vh;padding:96px var(--gutter) 110px}
 .view[hidden]{display:none}
-.col{max-width:560px}
+.col{max-width:620px}
 
 h1{font-size:clamp(2.4rem,6.2vw,var(--t-3xl));line-height:1.02;font-weight:500;letter-spacing:-.025em;margin:clamp(12px,6vh,64px) 0 18px;font-variation-settings:"opsz" 96;text-shadow:0 2px 30px rgba(11,16,38,.35)}
 .lede{font-size:var(--t-l);line-height:1.45;color:rgba(243,238,230,.86);max-width:30em;margin:0 0 32px;font-weight:350;text-shadow:0 1px 18px rgba(11,16,38,.55)}
-/* hero heading in Anton, subtitle in Helvetica */
-.hero-title{font-family:"Anton", Impact, "Arial Narrow", sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(3rem,8.4vw,5.6rem);line-height:1;letter-spacing:.005em;font-variation-settings:normal;margin-bottom:20px}
-@media (min-width:821px){.hero-title{white-space:nowrap;width:max-content;max-width:none}}
-.hero-sub{font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;font-weight:400;font-size:var(--t-l);line-height:1.45;letter-spacing:0}
+/* centred hero: heading, subtitle and drop box share one centred column */
+#stage-upload{margin:0 auto;text-align:center;min-height:calc(100vh - 210px);display:flex;flex-direction:column;justify-content:center}
+#stage-upload[hidden]{display:none}
+#stage-upload .lens{text-align:left}
+#stage-upload .hero-sub,#stage-upload .hint{text-wrap:balance}
+#stage-upload .drop{justify-content:center}
+#stage-upload .hint,#stage-upload .error{text-align:center}
+#stage-upload .fileline{justify-content:center}
+#stage-upload .meta{text-align:center}
+#stage-upload .row{justify-content:center}
+/* hero heading in Unbounded Bold, subtitle in Manrope */
+.hero-title{font-family:"Unbounded", "Arial Black", sans-serif;font-weight:700;text-transform:uppercase;font-size:3rem;line-height:1.04;letter-spacing:-.02em;white-space:nowrap;font-variation-settings:normal;margin:0 0 18px;text-align:center}
+.hero-title .l{display:inline-block}
+.hero-sub{font-family:"Manrope", "Helvetica Neue", Arial, sans-serif;font-weight:400;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.55;letter-spacing:-.005em;margin:0 0 30px;max-width:none}
 #stage-probe h1{font-size:clamp(2rem,4.4vw,2.8rem);margin-bottom:8px}
 #stage-probe .lede{margin-bottom:20px}
 #stage-probe .steps li{padding:7px 0}
@@ -244,6 +254,7 @@ ul.plain li{padding:3px 0}
 .brand small{display:none}
   .tabs button{padding:5px 10px;font-size:.78rem}
   .tabs .long{display:none}
+  .hero-title .l{display:block;width:max-content;margin:0 auto}
   .hud-top{padding:14px var(--gutter)}
   /* phones: readouts sit at the end of the page instead of floating over content */
   .hud-bottom{position:relative;padding:28px var(--gutter) 22px}
@@ -300,7 +311,7 @@ ul.plain li{padding:3px 0}
 
     <!-- step 1: upload -->
     <div class="col" id="stage-upload">
-      <h1 class="hero-title">Is this voice real?</h1>
+      <h1 class="hero-title" id="heroTitle"><span class="l">Is this</span> <span class="l">voice real?</span></h1>
       <p class="lede hero-sub">Drop in a recording. We check it one second at a time and show you which parts sound AI-generated, and why.</p>
 
       <div class="lens" id="lens">
@@ -975,12 +986,55 @@ const field = (() => {
 addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 40), { passive:true });
 
 /* =========================================================
+   HEADLINE FIT — scale the heading so its widest line matches the
+   column (and the drop box) exactly, so all left and right edges line up.
+   ========================================================= */
+function fitHeading(){
+  const h = document.getElementById("heroTitle");
+  if (!h || !h.offsetParent) return;
+  const col = h.parentElement, target = col.clientWidth;
+  const lines = [...h.querySelectorAll(".l")];
+  h.style.fontSize = "100px"; h.style.transform = ""; lines.forEach(l => l.style.transform = "");
+  const cs = getComputedStyle(h);
+  const c = fitHeading.c || (fitHeading.c = document.createElement("canvas").getContext("2d"));
+  c.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+  if ("letterSpacing" in c) c.letterSpacing = "0px";
+  const up = t => cs.textTransform === "uppercase" ? t.toUpperCase() : t;
+  // where each line's ink actually starts and ends (ignores the font's built-in side spacing)
+  const inkOf = () => lines.map(line => {
+    const t = line.firstChild, txt = t.textContent, first = txt.search(/\S/), last = txt.length - 1, r = document.createRange();
+    const k = parseFloat(h.style.fontSize) / 100;
+    r.setStart(t, first); r.setEnd(t, first + 1); const a = r.getBoundingClientRect();
+    r.setStart(t, last); r.setEnd(t, last + 1); const b = r.getBoundingClientRect();
+    return { L: a.left - c.measureText(up(txt[first])).actualBoundingBoxLeft * k, R: b.left + c.measureText(up(txt[last])).actualBoundingBoxRight * k, top: Math.round(a.top) };
+  });
+  let ink = inkOf();
+  const rows = new Set(ink.map(i => i.top)).size;            // 1 row on wide screens, 2 on phones
+  const width = rows === 1 ? Math.max(...ink.map(i => i.R)) - Math.min(...ink.map(i => i.L)) : Math.max(...ink.map(i => i.R - i.L));
+  h.style.fontSize = Math.max(26, Math.min(rows === 1 ? 76 : 64, 100 * target / width)).toFixed(2) + "px";
+  // optical centring: move the ink (not the spacing box) onto the column's centre line
+  const box = col.getBoundingClientRect(), mid = box.left + box.width / 2;
+  ink = inkOf();
+  if (rows === 1){
+    const L = Math.min(...ink.map(i => i.L)), R = Math.max(...ink.map(i => i.R));
+    h.style.transform = `translateX(${(mid - (L + R) / 2).toFixed(2)}px)`;
+  } else {
+    lines.forEach((l, k) => l.style.transform = `translateX(${(mid - (ink[k].L + ink[k].R) / 2).toFixed(2)}px)`);
+  }
+}
+addEventListener("resize", fitHeading);
+document.fonts?.ready.then(fitHeading);
+document.fonts?.addEventListener?.("loadingdone", fitHeading);
+fitHeading();
+
+/* =========================================================
    STATE + NAV
    ========================================================= */
 const live = $("#live");
 function setState(name){ document.querySelector(".state-name").textContent = name; }
 function show(stage){
   ["upload","probe","result"].forEach(s => $("#stage-"+s).hidden = s !== stage);
+  if (stage === "upload") requestAnimationFrame(fitHeading);
   scrollTo({ top:0, behavior: reduceMotion ? "auto" : "smooth" });
 }
 function go(view){
@@ -988,7 +1042,7 @@ function go(view){
     $("#view-"+v).hidden = v !== view;
     $("#tab-"+v).setAttribute("aria-selected", v === view);
   });
-  if (view === "about") loadAbout();
+  if (view === "about") loadAbout(); else requestAnimationFrame(fitHeading);
 }
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); go(b.dataset.go); }));
 
