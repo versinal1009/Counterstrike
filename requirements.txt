@@ -1,0 +1,13 @@
+# Model was trained with scikit-learn 1.6.1; newer versions load it with identical results (tested 1.10).
+scikit-learn>=1.6
+librosa>=0.11
+numpy>=2.0
+scipy
+soundfile
+joblib
+fastapi
+uvicorn
+python-multipart
+reportlab
+matplotlib
+# ffmpeg on PATH is only needed for M4A (WAV, FLAC, OGG, MP3 are read without it).

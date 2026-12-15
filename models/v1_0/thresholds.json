@@ -1,0 +1,7 @@
+{
+  "flag": 0.5,
+  "review": 0.45,
+  "full_fraction": 0.7,
+  "min_windows": 2,
+  "smooth_k": 3
+}
