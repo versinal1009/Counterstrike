@@ -325,8 +325,8 @@ ul.plain li{padding:3px 0}
               <span>or <u>browse your files</u></span>
             </span>
           </label>
-          <input type="file" id="file" class="sr-only" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*">
-          <p class="hint">WAV, MP3, FLAC, OGG or M4A. Between 2 and 30 seconds, up to 25 MB. Your file is deleted after it's checked.</p>
+          <input type="file" id="file" class="sr-only" accept=".wav,.mp3,.flac,.ogg,.m4a,.mp4,audio/*,video/mp4">
+          <p class="hint">WAV, MP3, FLAC, OGG, M4A or MP4. Between 2 and 30 seconds, up to 25 MB. Your file is deleted after it's checked.</p>
         </div>
 
         <div class="loaded" id="loaded" hidden>
@@ -454,7 +454,7 @@ ul.plain li{padding:3px 0}
         </div>
         <div>
           <h2>Trained on</h2>
-          <p class="sub" id="aboutModel">ASVspoof 2019 Logical Access, train split, balanced to 2,000 genuine and 2,000 synthetic clips, cut into 1-second chunks.</p>
+          <p class="sub" id="aboutModel">ASVspoof 2019 Logical Access, train split, balanced to 2,500 genuine and 2,500 synthetic clips, cut into 1-second chunks.</p>
           <h2 style="margin-top:22px">Known limits</h2>
           <ul class="plain" id="aboutLimits">
             <li>Training speech is English only.</li>
@@ -497,14 +497,15 @@ ul.plain li{padding:3px 0}
    CONFIG — point this at your FastAPI server
    ========================================================= */
 const CONFIG = {
-  API_BASE: "http://localhost:8000",
+  // same server when the page comes from api.py; localhost:8000 when opened as a file or from another port
+  API_BASE: (location.protocol === "file:" || location.port === "5500") ? "http://localhost:8000" : "",
   ANALYZE_PATH: "/analyze",
   MODEL_INFO_PATH: "/model-info",
-  ALLOWED: ["wav","mp3","flac","ogg","m4a"],
+  ALLOWED: ["wav","mp3","flac","ogg","m4a","mp4"],
   MAX_MB: 25,
   MIN_S: 2,
   MAX_S: 30,
-  THRESH: { genuine: 0.35, suspicious: 0.65 },   // must match the backend
+  THRESH: { genuine: 0.45, suspicious: 0.5 },    // overwritten by the backend's tuned thresholds on every result
   TIMEOUT_MS: 60000
 };
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -1076,7 +1077,7 @@ async function takeFile(file){
   showError(err, "");
   const x = ext(file.name);
   if (!CONFIG.ALLOWED.includes(x)){
-    return showError(err, `This file is .${x || "unknown"}. Upload a WAV, MP3, FLAC, OGG or M4A file.`);
+    return showError(err, `This file is .${x || "unknown"}. Upload a WAV, MP3, FLAC, OGG, M4A or MP4 file.`);
   }
   if (file.size > CONFIG.MAX_MB * 1024 * 1024){
     return showError(err, `This file is ${(file.size/1048576).toFixed(1)} MB. Upload a file of ${CONFIG.MAX_MB} MB or less.`);
@@ -1244,6 +1245,8 @@ async function analyse(){
 
 /* Accept a few reasonable shapes from the backend and fill gaps. */
 function normalise(r){
+  if (r.thresholds && r.thresholds.flag !== undefined)      // keep the chart line in sync with thresholds.json
+    CONFIG.THRESH = { genuine: +r.thresholds.review, suspicious: +r.thresholds.flag };
   const p = r.fake_probability ?? r.confidence ?? r.probability ?? 0;
   const v = (r.verdict || (p > CONFIG.THRESH.suspicious ? "SUSPICIOUS" : p < CONFIG.THRESH.genuine ? "GENUINE" : "INCONCLUSIVE")).toUpperCase();
   return {

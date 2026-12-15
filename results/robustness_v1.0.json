@@ -1,0 +1,44 @@
+{
+  "original (16 kHz WAV)": {
+    "GENUINE": 9,
+    "SUSPICIOUS": 0,
+    "INCONCLUSIVE": 0,
+    "n": 9,
+    "false_alarm_rate": 0.0
+  },
+  "resampled to 44.1 kHz WAV": {
+    "GENUINE": 0,
+    "SUSPICIOUS": 9,
+    "INCONCLUSIVE": 0,
+    "n": 9,
+    "false_alarm_rate": 1.0
+  },
+  "MP3 128 kbps, 44.1 kHz": {
+    "GENUINE": 0,
+    "SUSPICIOUS": 9,
+    "INCONCLUSIVE": 0,
+    "n": 9,
+    "false_alarm_rate": 1.0
+  },
+  "MP3 64 kbps": {
+    "GENUINE": 0,
+    "SUSPICIOUS": 9,
+    "INCONCLUSIVE": 0,
+    "n": 9,
+    "false_alarm_rate": 1.0
+  },
+  "phone band (8 kHz)": {
+    "GENUINE": 0,
+    "SUSPICIOUS": 9,
+    "INCONCLUSIVE": 0,
+    "n": 9,
+    "false_alarm_rate": 1.0
+  },
+  "AAC / M4A 96 kbps": {
+    "GENUINE": 9,
+    "SUSPICIOUS": 0,
+    "INCONCLUSIVE": 0,
+    "n": 9,
+    "false_alarm_rate": 0.0
+  }
+}
