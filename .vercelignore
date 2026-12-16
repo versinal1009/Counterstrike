@@ -1,5 +1,5 @@
 # keep the deployed bundle small (limit 500 MB): only the app, models and metrics are needed
-test_samples/
+# test_samples/ is uploaded: the sample library serves it from the CDN (see pyproject.toml)
 retrain/
 notebooks/
 data/

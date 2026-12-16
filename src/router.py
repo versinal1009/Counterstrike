@@ -10,8 +10,10 @@ Models (same 140 features, same windows):
 Routing:
   band-limited or low-bitrate lossy  -> v1.2 alone
   full-band, good quality            -> v1.0 AND v1.2, combined:
-        SUSPICIOUS   if v1.2 says SUSPICIOUS, or v1.0 says SUSPICIOUS and v1.2 is unsure (INCONCLUSIVE)
-        INCONCLUSIVE if v1.0 says SUSPICIOUS but v1.2 says GENUINE (models disagree), or v1.0 is unsure
+        SUSPICIOUS   if v1.2 says SUSPICIOUS and v1.0 agrees or is unsure; or v1.2 flags MOST of the clip
+                     (fully AI-made voice) even if v1.0 says GENUINE. v1.0 alone never decides SUSPICIOUS
+        INCONCLUSIVE if v1.0 says GENUINE but v1.2 flags only a short stretch; or v1.0 says SUSPICIOUS but
+                     v1.2 does not; or v1.0 is unsure
         GENUINE      if v1.0 says GENUINE and v1.2 does not say SUSPICIOUS
   Tested on 10 genuine + 10 spliced ASVspoof clips in 4 full-band formats: splices 10/10 SUSPICIOUS;
   genuine 7/10 GENUINE, 1/10 INCONCLUSIVE, 2/10 SUSPICIOUS.
@@ -109,12 +111,19 @@ def choose(y, models, ext="", kbps=None):
     return "v1.0", hf, f"Full-band, good-quality audio ({hf:.0f} dB at 7.5-8 kHz) → {DESCRIPTIONS['v1.0']}."
 
 
-def combine(v0, v2):
-    """Final verdict from v1.0 and v1.2 verdicts on full-band audio (see module docstring)."""
+def combine(v0, v2, v2_fully=False):
+    """Final verdict from v1.0 and v1.2 verdicts on full-band audio.
+    v2_fully: v1.2 flagged most of the clip (its 'fully AI-generated' pattern)."""
     if v2 == "SUSPICIOUS":
+        if v0 == "GENUINE" and not v2_fully:
+            # v1.0 is confident it's genuine and v1.2 only flags a short stretch: v1.2's false alarms on
+            # genuine studio speech look exactly like this (4/10 -> 1/10 on the team's ASVspoof test set)
+            return "INCONCLUSIVE"
         return "SUSPICIOUS"
     if v0 == "SUSPICIOUS":
-        return "SUSPICIOUS" if v2 == "INCONCLUSIVE" else "INCONCLUSIVE"
+        # v1.0 alone never decides SUSPICIOUS: it was trained only on British studio speech and flags genuine
+        # Indian phone/WhatsApp voices (team recordings: peak 0.98-0.99). It needs v1.2 to agree.
+        return "INCONCLUSIVE"
     if v0 == "GENUINE":
         return "GENUINE"
     return "INCONCLUSIVE"
@@ -131,7 +140,7 @@ def analyse_routed(y, models, ext="", kbps=None):
     else:
         r0 = analyse(y, *models["v1.0"])
         r2 = analyse(band_limit(y), *models["v1.2"])
-        final = combine(r0["verdict"], r2["verdict"])
+        final = combine(r0["verdict"], r2["verdict"], "fully" in r2["reason"].lower())
         # timeline/segments from the model that drove the decision (v1.0 has the sharper timing)
         if r0["verdict"] == "SUSPICIOUS" and final == "SUSPICIOUS":
             r = r0
@@ -142,8 +151,11 @@ def analyse_routed(y, models, ext="", kbps=None):
         r = dict(r)
         if final != r["verdict"]:
             if final == "INCONCLUSIVE" and r0["verdict"] == "SUSPICIOUS":
-                r["reason"] = ("The two models disagree: the detailed model flagged part of this recording, the "
-                               "modern-voice model did not. Manual review advised")
+                r["reason"] = ("The two models disagree: the detailed model (trained on British studio speech) flagged "
+                               "part of this recording, the modern-voice model did not confirm it. Manual review advised")
+            elif final == "INCONCLUSIVE" and r2["verdict"] == "SUSPICIOUS":
+                r["reason"] = ("The modern-voice model flagged a short stretch, but the detailed model found this "
+                               "recording genuine. Manual review advised")
             elif final == "INCONCLUSIVE":
                 r["reason"] = "Some windows look unusual; manual review advised"
             elif final == "GENUINE":

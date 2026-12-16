@@ -1,0 +1,3 @@
+file,true_label,verdict,model,segments,timing_error_s,note,source
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_00.wav,genuine,INCONCLUSIVE,v1.0+v1.2,"0.0-0.8, 1.8-2.8, 4.2-",,unsure,"Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_01.wav,genuine,SUSPICIOUS,v1.0+v1.2,"1.8-3.2, 4.8-7.7",,FALSE ALARM,"Team recording, speaker tanmay (consent given)"

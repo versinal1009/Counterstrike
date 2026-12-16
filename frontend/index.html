@@ -155,6 +155,34 @@ body.scrolled .hud-bottom *{pointer-events:none}
 .btn-quiet:hover{border-color:var(--bone-3)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 
+
+/* ---------- sample library ---------- */
+.libtoggle{margin:16px 0 0;background:none;border:0;padding:0;color:var(--bone-2);font:inherit;font-size:var(--t-s);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.libtoggle u{text-underline-offset:3px;text-decoration-color:var(--teal)}
+.libtoggle:hover{color:var(--bone)}
+.libtoggle .chev{transition:transform .2s;display:inline-block}
+.libtoggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.library{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.library[hidden]{display:none}
+.lib-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.lib-chip{border:1px solid var(--line);background:transparent;color:var(--bone-2);border-radius:999px;padding:5px 12px;font:inherit;font-size:var(--t-xs);cursor:pointer}
+.lib-chip[aria-pressed="true"]{background:var(--bone);color:var(--abyss);border-color:var(--bone)}
+.lib-sets .lib-chip{border-color:rgba(63,184,175,.45)}
+.lib-sets .lib-chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--abyss)}
+.lib-chip .n{opacity:.65;margin-left:4px}
+.lib-list{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto}
+.lib-item{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.lib-item .play{flex:none;width:34px;height:34px}
+.lib-item .play svg{width:13px;height:13px}
+.lib-name{font-size:var(--t-s);font-weight:500}
+.lib-ans{font-family:var(--mono);font-size:.7rem;color:var(--bone-3);margin-top:2px}
+.lib-ans .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.lib-use{padding:7px 14px;font-size:var(--t-xs)}
+.lib-note{margin:10px 0 0;font-size:var(--t-xs);color:var(--bone-3)}
+.known{margin:10px 0 0;font-family:var(--mono);font-size:.76rem;color:var(--bone-2)}
+.known b{font-weight:600}
+.known[hidden]{display:none}
+
 /* ---------- probing ---------- */
 .steps{list-style:none;margin:6px 0 22px;padding:0;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);color:var(--bone-3);transition:color .3s}
@@ -327,6 +355,20 @@ ul.plain li{padding:3px 0}
           </label>
           <input type="file" id="file" class="sr-only" accept=".wav,.mp3,.flac,.ogg,.m4a,.mp4,audio/*,video/mp4">
           <p class="hint">WAV, MP3, FLAC, OGG, M4A or MP4. Between 2 and 30 seconds, up to 19 MB. Your file is deleted after it's checked.</p>
+          <button type="button" class="libtoggle" id="libToggle" aria-expanded="false" aria-controls="library">
+            <span class="chev" aria-hidden="true">›</span><span>No file handy? <u>Try one from our sample library</u></span>
+          </button>
+          <div class="library" id="library" hidden>
+            <div class="lib-filters lib-sets" role="group" aria-label="Sample set" id="libSets"></div>
+            <div class="lib-filters" role="group" aria-label="Filter samples">
+              <button type="button" class="lib-chip" data-kind="all" aria-pressed="true">All</button>
+              <button type="button" class="lib-chip" data-kind="genuine" aria-pressed="false">Genuine</button>
+              <button type="button" class="lib-chip" data-kind="fake" aria-pressed="false">Fully AI</button>
+              <button type="button" class="lib-chip" data-kind="spliced" aria-pressed="false">Spliced</button>
+            </div>
+            <ul class="lib-list" id="libList"><li class="lib-note">Loading samples…</li></ul>
+            <p class="lib-note" id="libNote">The correct answer is shown for every clip so you can compare it with the verdict.</p>
+          </div>
         </div>
 
         <div class="loaded" id="loaded" hidden>
@@ -377,6 +419,7 @@ ul.plain li{padding:3px 0}
         <div class="reveal" style="--i:0">
           <p class="verdict-word" id="vWord">Suspicious</p>
           <p class="verdict-sub" id="vReason"></p>
+          <p class="known" id="vKnown" hidden></p>
         </div>
         <div class="reveal" style="--i:1">
           <p class="cause" id="vCause"></p>
@@ -1114,6 +1157,120 @@ function resetUpload(){
   current = null; setState("idle"); field.set({ mood:"idle", energy:0 });
 }
 
+
+/* =========================================================
+   SAMPLE LIBRARY: 25 labelled clips the visitor can try with one click
+   ========================================================= */
+let libLoaded = false, libSamples = [], libSets = [], libKind = "all", libSet = null;
+const KIND_COL = { genuine: "var(--genuine)", fake: "var(--suspicious)", spliced: "var(--inconclusive)" };
+const libAudio = new Audio();
+let libPlaying = null;
+const sampleUrl = x => CONFIG.API_BASE + x.url.split("/").map(encodeURIComponent).join("/");
+
+$("#libToggle").addEventListener("click", async () => {
+  const open = $("#library").hidden;
+  $("#library").hidden = !open;
+  $("#libToggle").setAttribute("aria-expanded", open);
+  if (open && !libLoaded) await loadLibrary();
+});
+document.querySelectorAll(".lib-chip[data-kind]").forEach(c => c.addEventListener("click", () => {
+  libKind = c.dataset.kind;
+  document.querySelectorAll(".lib-chip[data-kind]").forEach(x => x.setAttribute("aria-pressed", x === c));
+  renderLibrary();
+}));
+
+async function loadLibrary(){
+  const list = $("#libList");
+  try {
+    const res = await fetch(CONFIG.API_BASE + "/library.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    libSamples = d.samples || []; libSets = d.sets || [];
+    libLoaded = true;
+    if (!libSamples.length) { list.innerHTML = '<li class="lib-note">No samples on this server yet.</li>'; return; }
+    libSet = libSets[0]?.id || null;
+    const box = $("#libSets"); box.innerHTML = "";
+    libSets.forEach(st => {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "lib-chip"; c.dataset.set = st.id; c.title = st.description;
+      c.setAttribute("aria-pressed", st.id === libSet);
+      c.textContent = st.name;
+      const n = document.createElement("span"); n.className = "n"; n.textContent = st.count; c.appendChild(n);
+      c.addEventListener("click", () => {
+        libSet = st.id;
+        box.querySelectorAll(".lib-chip").forEach(x => x.setAttribute("aria-pressed", x === c));
+        renderLibrary();
+      });
+      box.appendChild(c);
+    });
+    renderLibrary();
+  } catch (e) {
+    list.innerHTML = '<li class="lib-note">The sample library needs the model server. Start it and try again.</li>';
+  }
+}
+
+function renderLibrary(){
+  const list = $("#libList"); list.innerHTML = "";
+  const st = libSets.find(x => x.id === libSet);
+  $("#libNote").textContent = (st ? st.description + ". " : "") + "The correct answer is shown for every clip so you can compare it with the verdict.";
+  const rows = libSamples.filter(x => (!libSet || x.set === libSet) && (libKind === "all" || x.kind === libKind));
+  if (!rows.length) { list.innerHTML = '<li class="lib-note">No clips of this type in this set.</li>'; return; }
+  rows.forEach(x => {
+    const li = document.createElement("li"); li.className = "lib-item";
+    li.innerHTML = `<button type="button" class="play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="var(--bone)"/></svg></button>
+      <div><div class="lib-name"></div><div class="lib-ans"><span class="dot"></span><span class="t"></span></div></div>
+      <button type="button" class="btn btn-quiet lib-use">Check it</button>`;
+    li.querySelector(".play").setAttribute("aria-label", "Listen to " + x.file);
+    li.querySelector(".lib-name").textContent = x.file.replace(/\.[a-z0-9]+$/i, "");
+    li.querySelector(".dot").style.background = KIND_COL[x.kind];
+    li.querySelector(".t").textContent = `${x.answer} · ${x.detail}`;
+    li.querySelector(".play").addEventListener("click", () => {
+      if (libPlaying === x.url && !libAudio.paused) { libAudio.pause(); return; }
+      libAudio.src = sampleUrl(x); libAudio.play(); libPlaying = x.url;
+    });
+    li.querySelector(".lib-use").addEventListener("click", () => useSample(x, li.querySelector(".lib-use")));
+    list.appendChild(li);
+  });
+}
+
+async function useSample(x, btn){
+  libAudio.pause();
+  const label = btn.textContent; btn.textContent = "Loading…"; btn.disabled = true;
+  try {
+    const res = await fetch(sampleUrl(x));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    const file = new File([blob], x.file, { type: blob.type || "audio/wav" });
+    await takeFile(file);
+    if (current) {
+      current.truth = x;
+      $("#fmeta").textContent += ` · library sample, correct answer: ${x.answer}`;
+      analyse();
+    }
+  } catch (e) {
+    showError(err, "Couldn't load that sample. Check the model server is running.");
+  } finally { btn.textContent = label; btn.disabled = false; }
+}
+
+function showKnownAnswer(r){
+  const el = $("#vKnown"), t = current?.truth;
+  if (!t || !r || r.verdict === undefined) { el.hidden = true; return; }
+  const want = t.kind === "genuine" ? "GENUINE" : "SUSPICIOUS";
+  let mark;
+  if (r.verdict === want) mark = "✓ the app got it right";
+  else if (r.verdict === "INCONCLUSIVE") mark = "~ the app wasn't sure";
+  else mark = "✗ the app got this one wrong";
+  let timing = "";
+  if (t.kind === "spliced" && r.segments?.length && t.fake_start != null) {
+    const s = r.segments[0];
+    timing = ` (found ${s.start.toFixed(1)}–${s.end.toFixed(1)} s)`;
+  }
+  el.innerHTML = "";
+  const b = document.createElement("b"); b.textContent = "Library sample. ";
+  el.append(b, document.createTextNode(`Correct answer: ${t.answer}${timing}. ${mark}.`));
+  el.hidden = false;
+}
+
 /* =========================================================
    AUDIO: playback brightens the background
    ========================================================= */
@@ -1276,6 +1433,7 @@ function renderResult(r, demo){
   sheet.style.setProperty("--v", VCOL[r.verdict] || "var(--bone)");
   $("#vWord").textContent = r.verdict.charAt(0) + r.verdict.slice(1).toLowerCase();
   $("#vReason").textContent = r.reason;
+  showKnownAnswer(demo ? null : r);
   const cause = r.root_cause?.label || (r.verdict === "GENUINE" ? "No signs of manipulation" : r.verdict === "INCONCLUSIVE" ? "Not enough evidence either way" : "AI-generated speech");
   $("#vCause").textContent = cause;
   if (r.root_cause?.explanation) $(".cause-note").textContent = r.root_cause.explanation;

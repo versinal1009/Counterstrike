@@ -222,6 +222,14 @@ def model_info():
     }
 
 
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+# ---------------------------------------------------------------- sample library audio
+# Every labelled clip in test_samples/ is served at /samples/<folder>/<file>; frontend/library.json lists them
+# (rebuild it with src/build_library.py). On Vercel this static mount goes to the CDN, outside the function bundle.
+app.mount("/samples", StaticFiles(directory=os.path.join(ROOT, "test_samples")), name="samples")
+
+
 # ---------------------------------------------------------------- serve the website from the same server
 # Open http://localhost:8000 -> frontend/index.html. Must stay at the END of this file (after all API routes).
 from fastapi.staticfiles import StaticFiles  # noqa: E402

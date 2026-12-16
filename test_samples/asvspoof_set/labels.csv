@@ -1,0 +1,26 @@
+file,true_label,fake_start,fake_end,source,notes
+spliced_01.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0076 + fake A02 + real
+spliced_02.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0072 + fake A02 + real
+spliced_03.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0071 + fake A06 + real
+spliced_04.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0077 + fake A06 + real
+spliced_05.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0074 + fake A01 + real
+spliced_06.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0075 + fake A05 + real
+spliced_07.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0078 + fake A05 + real
+spliced_08.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0073 + fake A06 + real
+spliced_09.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0069 + fake A02 + real
+spliced_10.wav,partial,3.0,5.0,Spliced by team from ASVspoof 2019 LA dev (open),real LA_0070 + fake A03 + real
+genuine_01.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0072
+genuine_02.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0071
+genuine_03.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0077
+genuine_04.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0074
+genuine_05.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0075
+genuine_06.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0078
+genuine_07.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0073
+genuine_08.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0069
+genuine_09.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0070
+genuine_10.wav,genuine,,,ASVspoof 2019 LA dev (open),speaker LA_0076
+fake_01.wav,fake,0.0,2.6,ASVspoof 2019 LA dev (open),attack A03
+fake_02.wav,fake,0.0,2.6,ASVspoof 2019 LA dev (open),attack A05
+fake_03.wav,fake,0.0,4.8,ASVspoof 2019 LA dev (open),attack A04
+fake_04.wav,fake,0.0,3.6,ASVspoof 2019 LA dev (open),attack A03
+fake_05.wav,fake,0.0,3.9,ASVspoof 2019 LA dev (open),attack A05

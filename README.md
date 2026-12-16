@@ -23,6 +23,8 @@ upload → validate + convert to 16 kHz mono (`features.load_audio`) → 1 s win
 | `src/make_splices.py` | spliced test clips with known fake positions |
 | `src/robustness.py` | false alarms on genuine audio after MP3 / resampling / phone band |
 | `src/router.py` | picks model v1.0 / v1.2 (or both) for each recording |
+| `src/check_samples.py` | scores any folder of labelled clips with the full app pipeline |
+| `src/build_library.py` | lists all labelled clips in `frontend/library.json` for the sample library |
 | `src/make_tts_fakes.py` | generates labelled Gnani TTS fakes and checks them with the app |
 | `src/prepare_own_recordings.py` | turns your own recordings (MP4 etc.) into labelled genuine clips |
 | `api.py` | FastAPI: `/analyze`, `/model-info`, `/report/{id}.pdf` |
@@ -35,7 +37,10 @@ upload → validate + convert to 16 kHz mono (`features.load_audio`) → 1 s win
 | **v1.1** (`models/v1_1`) | v1.0 data + an MP3 / phone / resampled copy of every clip, 7 kHz cut-off | fallback only |
 | **v1.2** (`models/v1_2`) | v1.1 recipe + 175 Gnani TTS fakes (76 voices, 2 models) + 567 genuine Indian-English clips (team recordings, Common Voice) | good-quality recordings (with v1.0); phone / low-bitrate audio alone |
 
-Good-quality recordings get both opinions: SUSPICIOUS if v1.2 flags it, or v1.0 flags it and v1.2 is unsure; INCONCLUSIVE if they disagree. The File check and ML classifier lines on the result screen say which model(s) decided and why.
+Good-quality recordings get both opinions. SUSPICIOUS needs v1.2: v1.2 flags it and v1.0 agrees or is unsure, or v1.2 flags most of the clip (a fully AI-made voice). v1.0 alone never decides SUSPICIOUS, because it was trained only on British studio speech and flags genuine Indian phone voices. When the models disagree the answer is INCONCLUSIVE.
+
+## Sample library (website)
+"No file handy? Try one from our sample library" on the upload screen lists **267 labelled clips in 4 sets**: the team test set (25 ASVspoof dev clips), spliced clips (20), modern Indian AI voices (220 Gnani clips, marked whether the voice was used in training) and our own voices. Each shows the correct answer; after "Check it" the result says whether the app got it right. Clips are served from `/samples/…` and listed in `frontend/library.json` — rebuild it with `py -3.11 src/build_library.py` after adding clips. The File check and ML classifier lines on the result screen say which model(s) decided and why.
 
 ## Results
 **ASVspoof 2019 LA (AUC):**
@@ -59,11 +64,25 @@ Good-quality recordings get both opinions: SUSPICIOUS if v1.2 flags it, or v1.0 
 **Real-world formats (whole app, 10 genuine + 10 spliced ASVspoof dev clips each, `src/robustness.py`):**
 | Format | Model(s) | Genuine wrongly SUSPICIOUS | Genuine INCONCLUSIVE | Splices caught |
 |---|---|---|---|---|
-| original 16 kHz WAV / 44.1 kHz WAV / MP3 128k | v1.0 + v1.2 | 2/10 | 1/10 | 10/10 |
+| original 16 kHz WAV / 44.1 kHz WAV / MP3 128k | v1.0 + v1.2 | 0–1/10 | 2–3/10 | 10/10 |
 | MP3 64 kbps | v1.2 | 1–2/10 | 6–7/10 | 9/10 |
 | MP3 32 kbps | v1.2 | 2/10 | 6/10 | 6/10 |
 | phone band 8 kHz | v1.2 | 3/10 | 5/10 | 7/10 |
 | AAC / M4A 96 kbps | v1.2 | 2/10 | 6/10 | 9/10 |
+
+**Whole app on labelled sets (`src/check_samples.py`, final routing):**
+| Set | SUSPICIOUS | INCONCLUSIVE | GENUINE | Accuracy on decided |
+|---|---|---|---|---|
+| Team test set: 10 genuine | 1 | 4 | 5 | |
+| Team test set: 5 fully fake | 4 | 1 | 0 | |
+| Team test set: 10 spliced (timing error 0.28 s) | 10 | 0 | 0 | 19/20 = 95% |
+| Spliced clips: 10 genuine controls | 0 | 3 | 7 | |
+| Spliced clips: 10 spliced (timing error 0.18 s) | 9 | 1 | 0 | 16/16 = 100% |
+| Gnani voices NOT used in training (45) | 36 (80%) | 8 | 1 | |
+| Gnani voices used in training (175) | 167 | 8 | 0 | |
+| Own voice, WhatsApp (2 pieces of 1 recording) | 1 | 1 | 0 | — known weak spot |
+
+**Known weak spot:** genuine Indian voices recorded on phones / WhatsApp. One of our two own-voice clips is flagged by both models. More team recordings in training (v1.3) is the fix; until then treat a SUSPICIOUS on a phone recording as "check further".
 
 Small samples (10 per row): treat as indicative. Gnani test clips share sentences with the training clips (different voices), so the 98% is likely optimistic; the leave-one-model-out 58% is the realistic "new generator" figure.
 
