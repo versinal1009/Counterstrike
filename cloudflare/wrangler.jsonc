@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "awaaz",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "AwaazContainer",
+      // the Dockerfile at the repo root; build context = repo root
+      "image": "../Dockerfile",
+      "image_build_context": "..",
+      // 1/2 vCPU, 4 GiB RAM, 8 GB disk: scikit-learn + librosa + 3 models fit comfortably
+      "instance_type": "standard-1",
+      "max_instances": 2
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "class_name": "AwaazContainer", "name": "AWAAZ" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AwaazContainer"] }]
+}

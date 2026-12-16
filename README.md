@@ -10,6 +10,11 @@ py -3.11 -m uvicorn api:app --port 8000   # then open http://localhost:8000
 ```
 Quick check without the UI: `python src/timeline.py test_samples/splices/spliced_03.wav models`
 
+## Hosting
+- **Cloudflare Containers** (recommended): see [CLOUDFLARE.md](CLOUDFLARE.md) — GitHub Actions deploys on every push to `main`.
+- **Vercel**: `pyproject.toml` + `vercel.json` (no ffmpeg there, so no MP4/M4A).
+- **Laptop + Cloudflare Tunnel**: `cloudflared tunnel --url http://localhost:8000 --protocol http2`.
+
 ## Pipeline
 upload → validate + convert to 16 kHz mono (`features.load_audio`) → 1 s windows every 0.5 s → 140 features → SVM probability per window → median smoothing → segments → verdict (`timeline.py`) → acoustic tests 1–8 + root cause (`tests.py`) → JSON to the UI / PDF (`report.py`). The uploaded audio is deleted straight after analysis.
 

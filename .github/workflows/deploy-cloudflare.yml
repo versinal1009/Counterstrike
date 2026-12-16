@@ -1,0 +1,29 @@
+# Builds the Docker image and deploys AWAAZ to Cloudflare Containers on every push to main.
+# One-time setup (GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret):
+#   CLOUDFLARE_API_TOKEN   API token with "Edit Cloudflare Workers" permissions
+#   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account ID (dashboard -> Workers & Pages, right sidebar)
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Deploy (builds ../Dockerfile with Docker and pushes it to Cloudflare)
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

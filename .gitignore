@@ -6,3 +6,6 @@ __pycache__/
 *.zip
 .env
 results/*.npz
+cloudflare/node_modules/
+cloudflare/.wrangler/
+.numba_cache/
