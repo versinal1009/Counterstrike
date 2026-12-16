@@ -9,5 +9,5 @@ fastapi
 uvicorn
 python-multipart
 reportlab
-matplotlib
+# matplotlib  (only for src/evaluate.py, not needed by the app — kept out of the Vercel bundle)
 # ffmpeg on PATH is only needed for M4A (WAV, FLAC, OGG, MP3 are read without it).

@@ -1,0 +1,8 @@
+[project]
+name = "awaaz"
+version = "1.2.0"
+requires-python = ">=3.11"
+
+# Vercel: the FastAPI instance is `app` in api.py
+[tool.vercel]
+entrypoint = "api:app"

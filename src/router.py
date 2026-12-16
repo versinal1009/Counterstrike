@@ -1,5 +1,22 @@
 """
-router.py — picks the right model for each recording.
+router.py — picks the right model(s) for each recording.
+
+Models (same 140 features, same windows):
+  v1.0  full-band ASVspoof. Very accurate on full-band audio and older TTS; misses modern Indian TTS (Gnani).
+  v1.1  v1.0 data + MP3/phone copies + 7 kHz cut-off. Kept as a fallback if v1.2 is missing.
+  v1.2  v1.1 recipe + 175 Gnani TTS fakes + 567 genuine Indian-English clips. Caught 98% of Gnani voices it
+        never trained on with 1% false alarms on held-out Indian speech; 58% on a Gnani model it never saw.
+
+Routing:
+  band-limited or low-bitrate lossy  -> v1.2 alone
+  full-band, good quality            -> v1.0 AND v1.2, combined:
+        SUSPICIOUS   if v1.2 says SUSPICIOUS, or v1.0 says SUSPICIOUS and v1.2 is unsure (INCONCLUSIVE)
+        INCONCLUSIVE if v1.0 says SUSPICIOUS but v1.2 says GENUINE (models disagree), or v1.0 is unsure
+        GENUINE      if v1.0 says GENUINE and v1.2 does not say SUSPICIOUS
+  Tested on 10 genuine + 10 spliced ASVspoof clips in 4 full-band formats: splices 10/10 SUSPICIOUS;
+  genuine 7/10 GENUINE, 1/10 INCONCLUSIVE, 2/10 SUSPICIOUS.
+
+--- original notes (v1.0 / v1.1 routing) ---
 
 Two models, same 140 features, same windows:
   v1.0  trained on full-band 16 kHz audio. Very accurate when the 7.5–8 kHz band is present.
@@ -36,6 +53,8 @@ _SOS = butter(10, BAND_LIMIT_HZ, btype="low", fs=SR, output="sos")
 DESCRIPTIONS = {
     "v1.0": "detailed model (v1.0), trained on full-band audio",
     "v1.1": "robust model (v1.1), trained with MP3 / phone / resampled audio and a 7 kHz cut-off",
+    "v1.2": "modern-voice model (v1.2), trained with Gnani TTS fakes, Indian-English speech and MP3 / phone copies",
+    "v1.0+v1.2": "detailed model (v1.0) checked against the modern-voice model (v1.2)",
 }
 
 
@@ -62,32 +81,76 @@ def band_limit(y):
 def load_models(models_dir):
     """-> {"v1.0": (model, thresholds), "v1.1": (model, thresholds)} (v1.1 optional)."""
     out = {"v1.0": load_model(os.path.join(models_dir, "v1_0"))}
-    if os.path.exists(os.path.join(models_dir, "v1_1", "model.pkl")):
-        out["v1.1"] = load_model(os.path.join(models_dir, "v1_1"))
+    for v, d in (("v1.1", "v1_1"), ("v1.2", "v1_2")):
+        if os.path.exists(os.path.join(models_dir, d, "model.pkl")):
+            out[v] = load_model(os.path.join(models_dir, d))
     return out
 
 
+def _robust(models):
+    return "v1.2" if "v1.2" in models else ("v1.1" if "v1.1" in models else None)
+
+
 def choose(y, models, ext="", kbps=None):
-    """-> (version, top_band_db, reason)"""
+    """-> (version, top_band_db, reason). version is "v1.0", "v1.1", "v1.2" or "v1.0+v1.2"."""
     hf = top_band_db(y)
-    if "v1.1" not in models:
+    robust = _robust(models)
+    if robust is None:
         return "v1.0", hf, f"Only the detailed model (v1.0) is installed ({hf:.0f} dB at 7.5-8 kHz)."
     if hf < FULL_BAND_DB:
-        return "v1.1", hf, (f"Band-limited audio (almost nothing above 7.5 kHz, {hf:.0f} dB — typical of phone calls "
-                            f"and heavy compression) → {DESCRIPTIONS['v1.1']}.")
+        return robust, hf, (f"Band-limited audio (almost nothing above 7.5 kHz, {hf:.0f} dB — typical of phone calls "
+                            f"and heavy compression) → {DESCRIPTIONS[robust]}.")
     if ext in LOSSY_EXT and kbps is not None and kbps < LOW_BITRATE_KBPS:
-        return "v1.1", hf, (f"Low-bitrate {ext.lstrip('.').upper()} (about {kbps:.0f} kbps) — compression artifacts "
-                            f"fool the detailed model → {DESCRIPTIONS['v1.1']}.")
+        return robust, hf, (f"Low-bitrate {ext.lstrip('.').upper()} (about {kbps:.0f} kbps) — compression artifacts "
+                            f"fool the detailed model → {DESCRIPTIONS[robust]}.")
+    if "v1.2" in models:
+        return "v1.0+v1.2", hf, (f"Full-band, good-quality audio ({hf:.0f} dB at 7.5-8 kHz) → "
+                                 f"{DESCRIPTIONS['v1.0+v1.2']}.")
     return "v1.0", hf, f"Full-band, good-quality audio ({hf:.0f} dB at 7.5-8 kHz) → {DESCRIPTIONS['v1.0']}."
 
 
+def combine(v0, v2):
+    """Final verdict from v1.0 and v1.2 verdicts on full-band audio (see module docstring)."""
+    if v2 == "SUSPICIOUS":
+        return "SUSPICIOUS"
+    if v0 == "SUSPICIOUS":
+        return "SUSPICIOUS" if v2 == "INCONCLUSIVE" else "INCONCLUSIVE"
+    if v0 == "GENUINE":
+        return "GENUINE"
+    return "INCONCLUSIVE"
+
+
 def analyse_routed(y, models, ext="", kbps=None):
-    """y: 16 kHz mono from features.load_audio (v1.0 preprocessing). Returns timeline.analyse() output
-    plus model_version / top_band_db / routing_reason."""
+    """y: 16 kHz mono from features.load_audio (v1.0 preprocessing). Returns a timeline.analyse()-style result
+    plus model_version / top_band_db / routing_reason / opinions."""
     version, hf, reason = choose(y, models, ext, kbps)
-    model, th = models[version]
-    y_used = y if version == "v1.0" else band_limit(y)
-    r = analyse(y_used, model, th)
+    if version != "v1.0+v1.2":
+        model, th = models[version]
+        r = analyse(y if version == "v1.0" else band_limit(y), model, th)
+        r["opinions"] = {version: {"verdict": r["verdict"], "peak": r["peak_probability"]}}
+    else:
+        r0 = analyse(y, *models["v1.0"])
+        r2 = analyse(band_limit(y), *models["v1.2"])
+        final = combine(r0["verdict"], r2["verdict"])
+        # timeline/segments from the model that drove the decision (v1.0 has the sharper timing)
+        if r0["verdict"] == "SUSPICIOUS" and final == "SUSPICIOUS":
+            r = r0
+        elif r2["verdict"] == "SUSPICIOUS":
+            r = r2
+        else:
+            r = r0
+        r = dict(r)
+        if final != r["verdict"]:
+            if final == "INCONCLUSIVE" and r0["verdict"] == "SUSPICIOUS":
+                r["reason"] = ("The two models disagree: the detailed model flagged part of this recording, the "
+                               "modern-voice model did not. Manual review advised")
+            elif final == "INCONCLUSIVE":
+                r["reason"] = "Some windows look unusual; manual review advised"
+            elif final == "GENUINE":
+                r["reason"] = "No suspicious windows found by either model"
+        r["verdict"] = final
+        r["opinions"] = {"v1.0": {"verdict": r0["verdict"], "peak": r0["peak_probability"]},
+                         "v1.2": {"verdict": r2["verdict"], "peak": r2["peak_probability"]}}
     r["model_version"] = version
     r["top_band_db"] = round(hf, 1)
     r["routing_reason"] = reason

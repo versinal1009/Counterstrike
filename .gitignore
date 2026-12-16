@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+*.zip
+.env
+results/*.npz

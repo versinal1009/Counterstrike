@@ -18,10 +18,13 @@ import json
 import os
 import sys
 import tempfile
+
+# librosa uses numba, which caches compiled code. On Vercel only /tmp is writable.
+os.environ.setdefault("NUMBA_CACHE_DIR", os.path.join(tempfile.gettempdir(), "numba_cache"))
 import uuid
 from collections import OrderedDict
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
@@ -36,14 +39,14 @@ from report import build_pdf  # noqa: E402
 
 MODELS_DIR = os.environ.get("MODELS_DIR", os.path.join(ROOT, "models"))
 RESULTS_DIR = os.environ.get("RESULTS_DIR", os.path.join(ROOT, "results"))
-MAX_BYTES = 25 * 1024 * 1024
+MAX_BYTES = 19 * 1024 * 1024        # Vercel accepts up to 20 MiB with VERCEL_SUPPORT_LARGE_REQUEST_BODY=1
 
 app = FastAPI(title="Deepfake voice detector")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 MODELS = load_models(MODELS_DIR)          # {"v1.0": (model, thresholds), "v1.1": ...}, loaded once
 META = {}
-for _v, _d in (("v1.0", "v1_0"), ("v1.1", "v1_1")):
+for _v, _d in (("v1.0", "v1_0"), ("v1.1", "v1_1"), ("v1.2", "v1_2")):
     _p = os.path.join(MODELS_DIR, _d, "model_meta.json")
     if os.path.exists(_p):
         with open(_p) as fh:
@@ -63,6 +66,12 @@ def _build_result(y, r, tests, usable, info):
             t["detail"] += " " + r["routing_reason"]
         if t["id"] == "ml":
             t["name"] = f"ML classifier ({r['model_version']})"
+            ops = r.get("opinions", {})
+            if len(ops) > 1:
+                t["detail"] += " Model opinions: " + "; ".join(
+                    f"{v} {o['verdict'].lower()} (peak {(o['peak'] or 0):.2f})" for v, o in ops.items()) + "."
+                if r["verdict"] == "SUSPICIOUS":
+                    t["status"] = "flag"
     rc = root_cause(verdict, reason, tests)
     timeline = [{"start": t, "end": round(t + 1.0, 2), "score": s, "raw": raw}
                 for t, s, raw in zip(r["times"], r["smoothed"], r["raw"])]
@@ -87,6 +96,7 @@ def _build_result(y, r, tests, usable, info):
                  "duration": r["duration"]},
         "thresholds": r["thresholds"],
         "model_version": r["model_version"],
+        "opinions": r.get("opinions", {}),
         "top_band_db": r["top_band_db"],
     }
 
@@ -104,7 +114,7 @@ async def analyze(file: UploadFile = File(...)):
         raise HTTPException(400, "Unsupported format. Please upload WAV, MP3, FLAC, OGG, M4A or MP4.")
     data = await file.read()
     if len(data) > MAX_BYTES:
-        raise HTTPException(413, "File is larger than 25 MB.")
+        raise HTTPException(413, "File is larger than 19 MB.")
     if not data:
         raise HTTPException(400, "The file is empty.")
 
@@ -139,12 +149,27 @@ async def analyze(file: UploadFile = File(...)):
     return result
 
 
+@app.post("/report")
+def report_from_result(result: dict = Body(...)):
+    """Stateless PDF: the browser sends back the result it got from /analyze. Works on Vercel, where the
+    next request can reach a different server instance than the one that did the analysis."""
+    for key in ("verdict", "reason", "timeline", "segments", "tests", "file", "root_cause"):
+        if key not in result:
+            raise HTTPException(400, f"Result is missing '{key}'.")
+    mv = result.get("model_version", "v1.0")
+    pdf = build_pdf(dict(result, model=META.get(mv.split("+")[-1], META.get("v1.0", {}))))
+    rid = str(result.get("id", "report"))[:20]
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="report_{rid}.pdf"'})
+
+
 @app.get("/report/{rid}.pdf")
 def report(rid: str):
     result = REPORTS.get(rid)
     if result is None:
         raise HTTPException(404, "Report expired. Analyse the file again.")
-    pdf = build_pdf(dict(result, model=META.get(result.get("model_version"), {})))
+    mv = result.get("model_version", "v1.0")
+    pdf = build_pdf(dict(result, model=META.get(mv.split("+")[-1], META.get("v1.0", {}))))
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="report_{rid}.pdf"'})
 
@@ -166,6 +191,10 @@ def _level_metrics(path):
                              "false_alarms": t["false_alarms"], "controls": t["n_genuine_controls"]}
     if "robustness" in m:
         metrics["robustness"] = m["robustness"]
+    for k, v in m.items():                       # v1.2: modern Indian TTS / Indian speech tests
+        if k.startswith("level5") and isinstance(v, dict):
+            metrics[k] = {x: v.get(x) for x in ("fake_caught", "fake_missed_as_genuine",
+                                                 "genuine_wrongly_suspicious", "n_fake", "n_genuine")}
     return metrics
 
 
@@ -174,19 +203,21 @@ def model_info():
     """Shape expected by index.html loadAbout(): metrics.levelX = {accuracy, auc, eer} or {found, total, avg_error}.
     The table shows v1.0 (the model used for full-band audio); v1.1 numbers are under metrics_v11."""
     return {
-        "model": ("Two SVM models on 140 acoustic features, trained on ASVspoof 2019 LA. Full-band recordings go to "
-                  "the detailed model (v1.0); phone-call and low-bitrate audio go to a robust model (v1.1) trained "
-                  "with MP3, phone and resampled copies and a 7 kHz cut-off. Table: v1.0."),
+        "model": ("SVM models on 140 acoustic features. v1.0: ASVspoof 2019 LA, full-band. v1.2: adds modern Indian "
+                  "TTS (Gnani) fakes, genuine Indian-English speech and MP3/phone copies (98% of unseen Gnani voices "
+                  "caught, 1% false alarms on held-out Indian speech). Good-quality recordings are checked by both; "
+                  "phone-call and low-bitrate audio by v1.2. Table: v1.0 on ASVspoof."),
         "metrics": _level_metrics(os.path.join(RESULTS_DIR, "metrics_v1.0.json")),
         "metrics_v11": _level_metrics(os.path.join(RESULTS_DIR, "metrics_v1.1.json")),
+        "metrics_v12": _level_metrics(os.path.join(RESULTS_DIR, "metrics_v1.2.json")),
         "thresholds": {v: th for v, (_, th) in MODELS.items()},
         "limitations": [
             "Trained on English speech only (ASVspoof 2019).",
             "Edits shorter than about half a second may be missed.",
             "Background music or heavy noise can cause false alerts.",
-            "AI voice generators not seen in training are often missed (see 'New fake methods').",
-            "Phone-call and low-bitrate audio uses the robust model, which is less accurate "
-            "(AUC 0.89 vs 0.996 on new speakers) and leaves more results inconclusive.",
+            "Voice generators not seen in training are often missed: v1.2 caught 58% of clips from a Gnani model "
+            "it never trained on, v1.0 about 72% accuracy on unseen ASVspoof attack types.",
+            "Phone-call and low-bitrate audio is checked by v1.2 only, which leaves more results inconclusive.",
         ],
     }
 

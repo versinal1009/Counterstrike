@@ -1,0 +1,8 @@
+file,true_label,verdict,model_used,peak_probability,reason,source
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_00.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.987,"Most likely partial edit at 0.0s-0.8s, 1.8s-2.8s, 4.2s-5.8s","Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_01.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.98,Most likely fully AI-generated,"Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_00.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.987,"Most likely partial edit at 0.0s-0.8s, 1.8s-2.8s, 4.2s-5.8s","Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_00.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.987,"Most likely partial edit at 0.0s-0.8s, 1.8s-2.8s, 4.2s-5.8s","Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_00.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.987,"Most likely partial edit at 0.0s-0.8s, 1.8s-2.8s, 4.2s-5.8s","Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_01.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.98,Most likely fully AI-generated,"Team recording, speaker tanmay (consent given)"
+own_tanmay_WhatsApp_Audio_2026-12-15_at_8_00.wav,genuine,SUSPICIOUS,v1.0+v1.2,0.987,"Most likely partial edit at 0.0s-0.8s, 1.8s-2.8s, 4.2s-5.8s","Team recording, speaker tanmay (consent given)"
