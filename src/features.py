@@ -42,7 +42,7 @@ CONTRAST_FMIN = 100.0 # 100 * 2**6 = 6400 Hz < 8000 Hz Nyquist (must stay below)
 SILENCE_DB = -35.0        # frame counts as speech if louder than this (dB below clip peak)
 MIN_SPEECH_FRACTION = 0.25  # window is "silent" if fewer speech frames than this
 
-ALLOWED_EXT = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4"}
+ALLOWED_EXT = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4", ".mov"}
 MIN_DURATION_S = 2.0
 MAX_DURATION_S = 30.0
 
