@@ -326,7 +326,7 @@ ul.plain li{padding:3px 0}
             </span>
           </label>
           <input type="file" id="file" class="sr-only" accept=".wav,.mp3,.flac,.ogg,.m4a,.mp4,audio/*,video/mp4">
-          <p class="hint">WAV, MP3, FLAC, OGG, M4A or MP4. Between 2 and 30 seconds, up to 25 MB. Your file is deleted after it's checked.</p>
+          <p class="hint">WAV, MP3, FLAC, OGG, M4A or MP4. Between 2 and 30 seconds, up to 19 MB. Your file is deleted after it's checked.</p>
         </div>
 
         <div class="loaded" id="loaded" hidden>
@@ -502,7 +502,7 @@ const CONFIG = {
   ANALYZE_PATH: "/analyze",
   MODEL_INFO_PATH: "/model-info",
   ALLOWED: ["wav","mp3","flac","ogg","m4a","mp4"],
-  MAX_MB: 25,
+  MAX_MB: 19,
   MIN_S: 2,
   MAX_S: 30,
   THRESH: { genuine: 0.45, suspicious: 0.5 },    // overwritten by the backend's tuned thresholds on every result
@@ -1220,7 +1220,9 @@ async function analyse(){
         let msg = ""; try { const j = await res.json(); msg = j.detail || j.error || ""; } catch(_){}
         throw new Error(msg || `The server returned an error (${res.status}).`);
       }
-      result = normalise(await res.json());
+      const rawJson = await res.json();
+      window.__lastRaw = rawJson;          // kept for the stateless PDF report
+      result = normalise(rawJson);
     }
   } catch (e) {
     clearInterval(tick); clearInterval(pulse); clearTimeout(timer);
@@ -1448,9 +1450,24 @@ addEventListener("resize", () => {
 });
 
 $("#againBtn").addEventListener("click", () => { audio.pause(); lastResult = null; show("upload"); resetUpload(); });
-$("#reportBtn").addEventListener("click", () => {
-  if (lastResult?.report_url) window.open(lastResult.report_url.startsWith("http") ? lastResult.report_url : CONFIG.API_BASE + lastResult.report_url, "_blank");
-  else window.print();   // browser "Save as PDF" gives a clean one-page report via the print styles
+$("#reportBtn").addEventListener("click", async () => {
+  // Stateless: send the result back, get a PDF (works on Vercel / any multi-instance host), save it as a file.
+  const raw = window.__lastRaw;
+  if (raw && !DEMO) {
+    try {
+      const res = await fetch(CONFIG.API_BASE + "/report", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(raw)});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      const base = (raw.file && raw.file.name ? raw.file.name : "recording").replace(/\.[^.]+$/, "");
+      a.href = url; a.download = `AWAAZ_report_${base}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      return;
+    } catch (e) { /* fall through to print */ }
+  }
+  window.print();   // fallback: browser "Save as PDF" gives a clean one-page report via the print styles
 });
 
 /* =========================================================

@@ -1,0 +1,15 @@
+# keep the deployed bundle small (limit 500 MB): only the app, models and metrics are needed
+test_samples/
+retrain/
+notebooks/
+data/
+.venv/
+**/__pycache__/
+*.zip
+results/*.png
+src/robustness.py
+src/make_tts_fakes.py
+src/prepare_own_recordings.py
+src/make_splices.py
+src/evaluate.py
+README_outputs.txt

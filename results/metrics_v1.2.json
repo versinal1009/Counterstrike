@@ -1,0 +1,525 @@
+{
+  "level1": {
+    "windows": {
+      "n": 4892,
+      "n_fake": 2201,
+      "n_genuine": 2691,
+      "threshold": 0.829,
+      "accuracy": 0.8734668847097302,
+      "precision": 0.9535550458715596,
+      "recall": 0.7555656519763744,
+      "f1": 0.8430925221799747,
+      "confusion_matrix": [
+        [
+          2610,
+          81
+        ],
+        [
+          538,
+          1663
+        ]
+      ],
+      "roc_auc": 0.946931067953133,
+      "eer": 0.12182530456832649,
+      "eer_threshold": 0.4013126120282029
+    },
+    "clips": {
+      "n_clips": 924,
+      "inconclusive_rate": 0.22510822510822512,
+      "counts": {
+        "GENUINE": 418,
+        "SUSPICIOUS": 298,
+        "INCONCLUSIVE": 208
+      },
+      "accuracy_on_decided": 0.9720670391061452,
+      "confusion_matrix_decided": [
+        [
+          410,
+          12
+        ],
+        [
+          8,
+          286
+        ]
+      ]
+    }
+  },
+  "level2": {
+    "clips": {
+      "n_clips": 1200,
+      "inconclusive_rate": 0.3358333333333333,
+      "counts": {
+        "GENUINE": 150,
+        "SUSPICIOUS": 647,
+        "INCONCLUSIVE": 403
+      },
+      "accuracy_on_decided": 0.7829360100376411,
+      "confusion_matrix_decided": [
+        [
+          148,
+          171
+        ],
+        [
+          2,
+          476
+        ]
+      ]
+    },
+    "windows": {
+      "n": 5647,
+      "n_fake": 2983,
+      "n_genuine": 2664,
+      "threshold": 0.829,
+      "accuracy": 0.797945811935541,
+      "precision": 0.8045634920634921,
+      "recall": 0.8156218571907475,
+      "f1": 0.8100549359081072,
+      "confusion_matrix": [
+        [
+          2073,
+          591
+        ],
+        [
+          550,
+          2433
+        ]
+      ],
+      "roc_auc": 0.8808760151368263,
+      "eer": 0.19832806322916946,
+      "eer_threshold": 0.8607563360234406
+    },
+    "fake_caught": 0.7933333333333333,
+    "fake_missed_as_genuine": 0.0033333333333333335,
+    "genuine_wrongly_suspicious": 0.285,
+    "n_fake": 600,
+    "n_genuine": 600
+  },
+  "level2b": {
+    "clips": {
+      "n_clips": 1200,
+      "inconclusive_rate": 0.43916666666666665,
+      "counts": {
+        "GENUINE": 277,
+        "SUSPICIOUS": 396,
+        "INCONCLUSIVE": 527
+      },
+      "accuracy_on_decided": 0.8335809806835067,
+      "confusion_matrix_decided": [
+        [
+          251,
+          86
+        ],
+        [
+          26,
+          310
+        ]
+      ]
+    },
+    "windows": {
+      "n": 5365,
+      "n_fake": 2895,
+      "n_genuine": 2470,
+      "threshold": 0.829,
+      "accuracy": 0.675116495806151,
+      "precision": 0.8272727272727273,
+      "recall": 0.5029360967184802,
+      "f1": 0.6255639097744361,
+      "confusion_matrix": [
+        [
+          2166,
+          304
+        ],
+        [
+          1439,
+          1456
+        ]
+      ],
+      "roc_auc": 0.7732165607322412,
+      "eer": 0.30401047457224173,
+      "eer_threshold": 0.4741715467415673
+    },
+    "fake_caught": 0.5166666666666667,
+    "fake_missed_as_genuine": 0.043333333333333335,
+    "genuine_wrongly_suspicious": 0.14333333333333334,
+    "n_fake": 600,
+    "n_genuine": 600
+  },
+  "level3": {
+    "n_spliced": 10,
+    "detected": 9,
+    "detection_rate": 0.9,
+    "avg_error_s": 0.40111111111111103,
+    "avg_start_error_s": 0.4477777777777777,
+    "avg_end_error_s": 0.3544444444444444,
+    "n_genuine_controls": 10,
+    "false_alarms": 3,
+    "per_clip": [
+      {
+        "file": "spliced_01.wav",
+        "true": [
+          2.72,
+          3.65
+        ],
+        "found": [
+          2.75,
+          5.25
+        ]
+      },
+      {
+        "file": "spliced_02.wav",
+        "true": [
+          1.06,
+          2.4
+        ],
+        "found": [
+          0.0,
+          2.75
+        ]
+      },
+      {
+        "file": "spliced_03.wav",
+        "true": [
+          2.37,
+          4.37
+        ],
+        "found": [
+          2.75,
+          4.75
+        ]
+      },
+      {
+        "file": "spliced_04.wav",
+        "true": [
+          1.63,
+          2.68
+        ],
+        "found": [
+          1.75,
+          2.75
+        ]
+      },
+      {
+        "file": "spliced_05.wav",
+        "true": [
+          1.24,
+          3.24
+        ],
+        "found": null
+      },
+      {
+        "file": "spliced_06.wav",
+        "true": [
+          1.22,
+          3.07
+        ],
+        "found": [
+          1.75,
+          3.25
+        ]
+      },
+      {
+        "file": "spliced_07.wav",
+        "true": [
+          0.99,
+          2.99
+        ],
+        "found": [
+          0.75,
+          3.25
+        ]
+      },
+      {
+        "file": "spliced_08.wav",
+        "true": [
+          1.12,
+          3.12
+        ],
+        "found": [
+          1.25,
+          3.25
+        ]
+      },
+      {
+        "file": "spliced_09.wav",
+        "true": [
+          1.7,
+          3.7
+        ],
+        "found": [
+          0.75,
+          3.75
+        ]
+      },
+      {
+        "file": "spliced_10.wav",
+        "true": [
+          2.34,
+          3.42
+        ],
+        "found": [
+          1.75,
+          3.25
+        ]
+      }
+    ]
+  },
+  "level5_unseen_gnani_voices": {
+    "clips": {
+      "n_clips": 45,
+      "inconclusive_rate": 0.022222222222222223,
+      "counts": {
+        "GENUINE": 0,
+        "SUSPICIOUS": 44,
+        "INCONCLUSIVE": 1
+      },
+      "accuracy_on_decided": 1.0,
+      "confusion_matrix_decided": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          44
+        ]
+      ]
+    },
+    "fake_caught": 0.9777777777777777,
+    "fake_missed_as_genuine": 0.0,
+    "genuine_wrongly_suspicious": null,
+    "n_fake": 45,
+    "n_genuine": 0
+  },
+  "level5_indian_genuine": {
+    "clips": {
+      "n_clips": 140,
+      "inconclusive_rate": 0.12142857142857143,
+      "counts": {
+        "GENUINE": 122,
+        "SUSPICIOUS": 1,
+        "INCONCLUSIVE": 17
+      },
+      "accuracy_on_decided": 0.991869918699187,
+      "confusion_matrix_decided": [
+        [
+          122,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "fake_caught": null,
+    "fake_missed_as_genuine": null,
+    "genuine_wrongly_suspicious": 0.007142857142857143,
+    "n_fake": 0,
+    "n_genuine": 140
+  },
+  "level5_genuine_cv_indian": {
+    "clips": {
+      "n_clips": 140,
+      "inconclusive_rate": 0.12142857142857143,
+      "counts": {
+        "GENUINE": 122,
+        "SUSPICIOUS": 1,
+        "INCONCLUSIVE": 17
+      },
+      "accuracy_on_decided": 0.991869918699187,
+      "confusion_matrix_decided": [
+        [
+          122,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "fake_caught": null,
+    "fake_missed_as_genuine": null,
+    "genuine_wrongly_suspicious": 0.007142857142857143,
+    "n_fake": 0,
+    "n_genuine": 140
+  },
+  "level5_genuine_after_mp3_64k": {
+    "clips": {
+      "n_clips": 140,
+      "inconclusive_rate": 0.12142857142857143,
+      "counts": {
+        "GENUINE": 122,
+        "SUSPICIOUS": 1,
+        "INCONCLUSIVE": 17
+      },
+      "accuracy_on_decided": 0.991869918699187,
+      "confusion_matrix_decided": [
+        [
+          122,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "fake_caught": null,
+    "fake_missed_as_genuine": null,
+    "genuine_wrongly_suspicious": 0.007142857142857143,
+    "n_fake": 0,
+    "n_genuine": 140
+  },
+  "level5_unseen_gnani_mp3_64k": {
+    "clips": {
+      "n_clips": 45,
+      "inconclusive_rate": 0.022222222222222223,
+      "counts": {
+        "GENUINE": 0,
+        "SUSPICIOUS": 44,
+        "INCONCLUSIVE": 1
+      },
+      "accuracy_on_decided": 1.0,
+      "confusion_matrix_decided": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          44
+        ]
+      ]
+    },
+    "fake_caught": 0.9777777777777777,
+    "fake_missed_as_genuine": 0.0,
+    "genuine_wrongly_suspicious": null,
+    "n_fake": 45,
+    "n_genuine": 0
+  },
+  "split": {
+    "held_out_gnani_voices": [
+      "Ambuja",
+      "Hemraj",
+      "Kaveri",
+      "Kirra",
+      "Lakshmi",
+      "Mahendra",
+      "Priyasharm",
+      "Rajni",
+      "Rekha",
+      "Reshma",
+      "Saanvi",
+      "Sunaina",
+      "Tarika",
+      "Vikrant",
+      "Vinod"
+    ],
+    "n_new_train": 742,
+    "n_new_test": 185
+  },
+  "level5_lomo_timbre_v3": {
+    "clips": {
+      "n_clips": 102,
+      "inconclusive_rate": 0.39215686274509803,
+      "counts": {
+        "GENUINE": 3,
+        "SUSPICIOUS": 59,
+        "INCONCLUSIVE": 40
+      },
+      "accuracy_on_decided": 0.9516129032258065,
+      "confusion_matrix_decided": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          59
+        ]
+      ]
+    },
+    "fake_caught": 0.5784313725490197,
+    "fake_missed_as_genuine": 0.029411764705882353,
+    "genuine_wrongly_suspicious": null,
+    "n_fake": 102,
+    "n_genuine": 0
+  },
+  "level5_lomo_genuine": {
+    "clips": {
+      "n_clips": 140,
+      "inconclusive_rate": 0.07857142857142857,
+      "counts": {
+        "GENUINE": 127,
+        "SUSPICIOUS": 2,
+        "INCONCLUSIVE": 11
+      },
+      "accuracy_on_decided": 0.9844961240310077,
+      "confusion_matrix_decided": [
+        [
+          127,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "fake_caught": null,
+    "fake_missed_as_genuine": null,
+    "genuine_wrongly_suspicious": 0.014285714285714285,
+    "n_fake": 0,
+    "n_genuine": 140
+  },
+  "meta": {
+    "dataset": "ASVspoof 2019 LA (2000+2000 clips) + 175 Gnani TTS fakes + 567 genuine Indian-English clips (team recordings, Common Voice), each with one MP3/phone/resampled copy; 1 s windows (0.5 s hop)",
+    "model": "StandardScaler + SVC(C=10, rbf, probability=True, class_weight=balanced) on 140 features, 7 kHz band-limit",
+    "sklearn_version": "1.6.1",
+    "librosa_version": "0.11.0",
+    "numpy_version": "2.1.3",
+    "feature_config": {
+      "SR": 16000,
+      "WIN_S": 1.0,
+      "HOP_S": 0.5,
+      "N_FFT": 512,
+      "HOP_LENGTH": 160,
+      "N_MELS": 40,
+      "N_MFCC": 20,
+      "CONTRAST_BANDS": 6,
+      "CONTRAST_FMIN": 100.0,
+      "SILENCE_DB": -35.0,
+      "MIN_SPEECH_FRACTION": 0.25,
+      "BAND_LIMIT_HZ": 7000.0,
+      "RES_TYPE": "polyphase",
+      "VERSION": "1.2"
+    },
+    "n_train_windows": 26000,
+    "n_val_windows": 4892,
+    "thresholds": {
+      "flag": 0.829,
+      "review": 0.401,
+      "full_fraction": 0.7,
+      "min_windows": 2,
+      "smooth_k": 3
+    },
+    "held_out_gnani_voices": [
+      "Ambuja",
+      "Hemraj",
+      "Kaveri",
+      "Kirra",
+      "Lakshmi",
+      "Mahendra",
+      "Priyasharm",
+      "Rajni",
+      "Rekha",
+      "Reshma",
+      "Saanvi",
+      "Sunaina",
+      "Tarika",
+      "Vikrant",
+      "Vinod"
+    ]
+  }
+}

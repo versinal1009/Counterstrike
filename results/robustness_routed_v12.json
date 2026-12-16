@@ -1,0 +1,82 @@
+{
+  "original (16 kHz WAV)": {
+    "GENUINE": 7,
+    "SUSPICIOUS": 2,
+    "INCONCLUSIVE": 1,
+    "n": 10,
+    "false_alarm_rate": 0.2,
+    "models_used": {
+      "v1.0+v1.2": 10
+    }
+  },
+  "resampled to 44.1 kHz WAV": {
+    "GENUINE": 7,
+    "SUSPICIOUS": 2,
+    "INCONCLUSIVE": 1,
+    "n": 10,
+    "false_alarm_rate": 0.2,
+    "models_used": {
+      "v1.0+v1.2": 10
+    }
+  },
+  "MP3 128 kbps, 44.1 kHz": {
+    "GENUINE": 7,
+    "SUSPICIOUS": 2,
+    "INCONCLUSIVE": 1,
+    "n": 10,
+    "false_alarm_rate": 0.2,
+    "models_used": {
+      "v1.0+v1.2": 10
+    }
+  },
+  "MP3 64 kbps": {
+    "GENUINE": 2,
+    "SUSPICIOUS": 1,
+    "INCONCLUSIVE": 7,
+    "n": 10,
+    "false_alarm_rate": 0.1,
+    "models_used": {
+      "v1.2": 10
+    }
+  },
+  "MP3 64 kbps, 44.1 kHz": {
+    "GENUINE": 2,
+    "SUSPICIOUS": 2,
+    "INCONCLUSIVE": 6,
+    "n": 10,
+    "false_alarm_rate": 0.2,
+    "models_used": {
+      "v1.2": 10
+    }
+  },
+  "MP3 32 kbps, 44.1 kHz": {
+    "GENUINE": 2,
+    "SUSPICIOUS": 2,
+    "INCONCLUSIVE": 6,
+    "n": 10,
+    "false_alarm_rate": 0.2,
+    "models_used": {
+      "v1.2": 10
+    }
+  },
+  "phone band (8 kHz)": {
+    "GENUINE": 2,
+    "SUSPICIOUS": 3,
+    "INCONCLUSIVE": 5,
+    "n": 10,
+    "false_alarm_rate": 0.3,
+    "models_used": {
+      "v1.2": 10
+    }
+  },
+  "AAC / M4A 96 kbps": {
+    "GENUINE": 2,
+    "SUSPICIOUS": 2,
+    "INCONCLUSIVE": 6,
+    "n": 10,
+    "false_alarm_rate": 0.2,
+    "models_used": {
+      "v1.2": 10
+    }
+  }
+}
