@@ -7,7 +7,18 @@
 <meta name="description" content="Upload a voice recording and see, second by second, whether parts of it look AI-generated and why.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979..2025&family=Schibsted+Grotesk:wght@400..700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Font trio #3 "Meltdown": Climate Crisis (display) · Schibsted Grotesk (text) · Martian Mono (numbers).
+   Served from ./fonts so the site still looks right with no internet; Google Fonts above is the backup. */
+@font-face{font-family:"AWAAZ Display";src:url("fonts/climate-crisis-year.woff2") format("woff2"),local("Climate Crisis");font-weight:400;font-display:swap}
+@font-face{font-family:"AWAAZ Text";src:url("fonts/schibsted-grotesk-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"AWAAZ Text";src:url("fonts/schibsted-grotesk-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"AWAAZ Text";src:url("fonts/schibsted-grotesk-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"AWAAZ Text";src:url("fonts/schibsted-grotesk-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"AWAAZ Mono";src:url("fonts/martian-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"AWAAZ Mono";src:url("fonts/martian-mono-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+</style>
 <!--
   AWAAZ — frontend for PS 02 (Deepfake voice detection)
   ------------------------------------------------------------
@@ -39,8 +50,10 @@
   --inconclusive:#F2C14E;
   --mood:var(--peach);
 
-  --sans:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display:"AWAAZ Display", "Climate Crisis", "Arial Black", sans-serif;
+  --sans:"AWAAZ Text", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono:"AWAAZ Mono", "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --year:"YEAR" 2016;   /* Climate Crisis melt level, same as reference card #3 */
 
   /* type scale, 1.25 ratio from 16px */
   --t-xs:.8rem; --t-s:.9rem; --t-m:1rem; --t-l:1.25rem; --t-xl:1.563rem; --t-2xl:2.441rem; --t-3xl:3.815rem;
@@ -92,10 +105,18 @@ a{color:var(--bone)}
 /* ---------- layout ---------- */
 main{position:relative;z-index:2;min-height:100vh;padding:96px var(--gutter) 110px}
 .view[hidden]{display:none}
-.col{max-width:620px}
+.col{max-width:620px;margin:0 auto}
+/* checking screen: centred like the upload screen */
+#stage-probe{text-align:center;min-height:calc(100vh - 210px);display:flex;flex-direction:column;justify-content:center}
+#stage-probe[hidden]{display:none}
+#stage-probe .lede{margin-left:auto;margin-right:auto}
+#stage-probe .lens{text-align:left}
+#stage-probe .lens > .btn{display:block;margin:0 auto}
+/* about page: centred heading */
+.about > h1,.about > .lede{text-align:center;margin-left:auto;margin-right:auto}
 
-h1{font-size:clamp(2.4rem,6.2vw,var(--t-3xl));line-height:1.02;font-weight:500;letter-spacing:-.025em;margin:clamp(12px,6vh,64px) 0 18px;font-variation-settings:"opsz" 96;text-shadow:0 2px 30px rgba(11,16,38,.35)}
-.lede{font-size:var(--t-l);line-height:1.45;color:rgba(243,238,230,.86);max-width:30em;margin:0 0 32px;font-weight:350;text-shadow:0 1px 18px rgba(11,16,38,.55)}
+h1{font-family:var(--display);font-size:clamp(2rem,5vw,3.2rem);line-height:1.04;font-weight:400;letter-spacing:-.01em;margin:clamp(12px,6vh,64px) 0 18px;font-variation-settings:var(--year);text-shadow:0 2px 30px rgba(11,16,38,.35)}
+.lede{font-size:var(--t-l);line-height:1.45;color:rgba(243,238,230,.86);max-width:30em;margin:0 0 32px;font-weight:400;text-shadow:0 1px 18px rgba(11,16,38,.55)}
 /* centred hero: heading, subtitle and drop box share one centred column */
 #stage-upload{margin:0 auto;text-align:center;min-height:calc(100vh - 210px);display:flex;flex-direction:column;justify-content:center}
 #stage-upload[hidden]{display:none}
@@ -106,11 +127,11 @@ h1{font-size:clamp(2.4rem,6.2vw,var(--t-3xl));line-height:1.02;font-weight:500;l
 #stage-upload .fileline{justify-content:center}
 #stage-upload .meta{text-align:center}
 #stage-upload .row{justify-content:center}
-/* hero heading in Unbounded Bold, subtitle in Manrope */
-.hero-title{font-family:"Unbounded", "Arial Black", sans-serif;font-weight:700;text-transform:uppercase;font-size:3rem;line-height:1.04;letter-spacing:-.02em;white-space:nowrap;font-variation-settings:normal;margin:0 0 18px;text-align:center}
+/* hero heading in Climate Crisis, subtitle in Schibsted Grotesk */
+.hero-title{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:3rem;line-height:1.04;letter-spacing:0;white-space:nowrap;font-variation-settings:var(--year);margin:0 0 18px;text-align:center}
 .hero-title .l{display:inline-block}
-.hero-sub{font-family:"Manrope", "Helvetica Neue", Arial, sans-serif;font-weight:400;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.55;letter-spacing:-.005em;margin:0 0 30px;max-width:none}
-#stage-probe h1{font-size:clamp(2rem,4.4vw,2.8rem);margin-bottom:8px}
+.hero-sub{font-family:var(--sans);font-weight:400;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.55;letter-spacing:-.005em;margin:0 0 30px;max-width:none}
+#stage-probe h1{font-size:clamp(1.7rem,3.6vw,2.4rem);margin-bottom:8px}
 #stage-probe .lede{margin-bottom:20px}
 #stage-probe .steps li{padding:7px 0}
 .hud-bottom{transition:opacity .3s}
@@ -138,6 +159,8 @@ body.scrolled .hud-bottom *{pointer-events:none}
 .error{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,107,74,.12);border:1px solid rgba(255,107,74,.4);color:#FFD9CF;font-size:var(--t-s)}
 .error[hidden]{display:none}
 
+.recpanel .row{margin-top:18px}
+
 .loaded[hidden]{display:none}
 .fileline{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
 .fileline strong{font-weight:500;font-size:var(--t-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -154,7 +177,6 @@ body.scrolled .hud-bottom *{pointer-events:none}
 .btn-quiet{background:transparent;color:var(--bone);border:1px solid var(--line)}
 .btn-quiet:hover{border-color:var(--bone-3)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-
 
 /* ---------- sample library ---------- */
 .libtoggle{margin:16px 0 0;background:none;border:0;padding:0;color:var(--bone-2);font:inherit;font-size:var(--t-s);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
@@ -196,64 +218,104 @@ body.scrolled .hud-bottom *{pointer-events:none}
 
 /* ---------- result sheet ---------- */
 .sheet{max-width:1080px;border-radius:26px;background:var(--sheet);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);border:1px solid var(--line);
-  padding:clamp(22px,4vw,44px);margin-top:3vh}
+  padding:clamp(22px,4vw,44px);margin:3vh auto 0}   /* auto = centred */
 .banner{margin:0 0 22px;padding:10px 14px;border-radius:12px;border:1px dashed rgba(242,193,78,.6);color:#FBE7B5;font-size:var(--t-s);background:rgba(242,193,78,.08)}
-.verdict-head{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,56px);align-items:end}
-.verdict-word{font-size:clamp(3rem,9vw,6.2rem);line-height:.9;font-weight:600;letter-spacing:-.04em;margin:0;color:var(--v);font-variation-settings:"opsz" 96}
-.verdict-sub{font-size:var(--t-l);color:var(--bone-2);margin:14px 0 0;font-weight:300;max-width:28em}
+/* ---- centred result hero ---- */
+#stage-result{text-align:center}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-3);margin:0 0 12px}
+.verdict-hero{display:flex;flex-direction:column;align-items:center;gap:6px}
+.verdict-hero > div{width:100%}
+.dial{position:relative;width:min(250px,66vw);aspect-ratio:1;margin:0 auto 18px}
+.dial svg{width:100%;height:100%;overflow:visible}
+.dial-track{fill:none;stroke:rgba(243,238,230,.08);stroke-width:16}
+.dial-band{fill:none;stroke-width:16;opacity:.22}
+.dial-band.g{stroke:var(--genuine)} .dial-band.i{stroke:var(--inconclusive)} .dial-band.s{stroke:var(--suspicious)}
+.dial-arc{fill:none;stroke:var(--v);stroke-width:16;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 10px var(--v))}
+.dial-tick{stroke:var(--bone);stroke-width:2;opacity:.7}
+.dial-inner{fill:rgba(11,16,38,.55);stroke:var(--line);stroke-width:1}
+.dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.dial-center b{font-family:var(--mono);font-weight:500;font-size:clamp(2rem,6.4vw,2.9rem);line-height:1;color:var(--bone);letter-spacing:-.04em}
+.dial-center span{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-3);line-height:1.5}
+.dial-sweep{position:absolute;inset:9%;border-radius:50%;opacity:0;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 280deg,color-mix(in srgb,var(--v) 45%,transparent) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%)}
+.dial-sweep.go{animation:dsweep 1.8s cubic-bezier(.45,0,.25,1) .2s forwards}
+@keyframes dsweep{0%{opacity:0;transform:rotate(0)}12%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:rotate(720deg)}}
+.revealed .dial{animation:dglow 3.2s ease-in-out 2s infinite}
+@keyframes dglow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 26px color-mix(in srgb,var(--v) 45%,transparent))}}
+
+.verdict-word{font-family:var(--display);font-size:clamp(2.4rem,7vw,5.4rem);line-height:.95;font-weight:400;letter-spacing:-.01em;margin:0;color:var(--v);font-variation-settings:var(--year);white-space:nowrap;text-shadow:0 0 40px color-mix(in srgb,var(--v) 35%,transparent)}
+.verdict-sub{font-size:var(--t-l);color:var(--bone-2);margin:14px auto 0;font-weight:400;max-width:34em;text-wrap:balance}
+.cause-card{max-width:620px;margin:24px auto 0;padding:18px 24px;border-radius:18px;border:1px solid color-mix(in srgb,var(--v) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--v) 10%,transparent),rgba(11,16,38,.25))}
+.cause-card .eyebrow{margin-bottom:8px}
 .cause{margin:0;font-size:var(--t-xl);font-weight:500;letter-spacing:-.01em;line-height:1.25}
-.cause-note{color:var(--bone-2);margin:8px 0 0;font-size:var(--t-s)}
+.cause-note{color:var(--bone-2);margin:8px auto 0;font-size:var(--t-s);max-width:46ch}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.legend span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-family:var(--mono);font-size:.68rem;color:var(--bone-3)}
+.legend i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.legend span.on{color:var(--bone);border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
 
-.gauge{margin-top:30px}
-.gauge-bar{position:relative;height:10px;border-radius:999px;overflow:visible;
-  background:linear-gradient(90deg,var(--genuine) 0 35%,var(--inconclusive) 35% 65%,var(--suspicious) 65% 100%);opacity:.9}
-.gauge-bar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(11,16,38,.25),rgba(11,16,38,0))}
-.gauge-marker{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--bone);box-shadow:0 0 0 4px rgba(11,16,38,.6),0 0 22px var(--v);left:0;transition:left 1.4s cubic-bezier(.2,.8,.2,1)}
-.gauge-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--bone-3);margin-top:10px}
-.gauge-scale span:nth-child(2){margin-left:-6%}
-.gauge-read{font-family:var(--mono);font-size:.78rem;color:var(--bone-2);margin-top:6px}
-.gauge-read b{color:var(--bone);font-weight:500}
-
-section.block{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+section.block{margin-top:52px;padding-top:34px;border-top:1px solid var(--line)}
 h2{font-size:var(--t-xl);font-weight:500;letter-spacing:-.01em;margin:0 0 6px}
-.sub{color:var(--bone-2);margin:0 0 18px;font-size:var(--t-s);max-width:60ch}
+.sub{color:var(--bone-2);margin:0 auto 18px;font-size:var(--t-s);max-width:60ch}
 
 .timeline-wrap{position:relative}
 #timeline{width:100%;height:170px;display:block;cursor:pointer}
 .tip{position:absolute;pointer-events:none;transform:translate(-50%,-100%);margin-top:-10px;padding:6px 10px;border-radius:8px;background:rgba(11,16,38,.92);border:1px solid var(--line);font-family:var(--mono);font-size:.72rem;white-space:nowrap;opacity:0;transition:opacity .15s}
 .tip.on{opacity:1}
 .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--bone-3);margin-top:6px}
-.segs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.seg{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;border:1px solid rgba(255,107,74,.45);background:rgba(255,107,74,.1);font-size:var(--t-s)}
+.segs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.seg{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;border:1px solid rgba(255,107,74,.45);background:rgba(255,107,74,.1);font-size:var(--t-s);animation:segpulse 2.4s ease-in-out 1.6s infinite}
+@keyframes segpulse{50%{box-shadow:0 0 0 6px rgba(255,107,74,.08),0 0 22px rgba(255,107,74,.25)}}
 .seg button{border:0;border-radius:999px;padding:6px 12px;background:var(--bone);color:var(--abyss);font-weight:600;font-size:var(--t-xs);cursor:pointer}
 .noseg{color:var(--bone-2);font-size:var(--t-s);margin-top:14px}
 
-.two{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,4vw,56px)}
-.tests{list-style:none;margin:0;padding:0}
-.tests li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.tests li:last-child{border-bottom:0}
-.tests .ic{width:22px;height:22px;margin-top:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:52px}
+.tests{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:980px}
+.tests li{flex:1 1 260px;max-width:calc((100% - 24px) / 3);box-sizing:border-box}
+@media (max-width:860px){.tests li{max-width:calc((100% - 12px) / 2)}}
+@media (max-width:560px){.tests li{max-width:100%}}
+.tests li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(243,238,230,.035);animation:tpop .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--k,0) * 80ms + 700ms)}
+.tests li.flag{border-color:rgba(255,107,74,.45);background:rgba(255,107,74,.07)}
+.tests li.pass{border-color:rgba(127,224,195,.25)}
+@keyframes tpop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.tests .ic{width:28px;height:28px}
 .tests .name{font-weight:500}
 .tests .detail{color:var(--bone-2);font-size:var(--t-s)}
 .tests li.flag .name{color:#FFC2B4}
-.tests li.decides{background:linear-gradient(90deg,rgba(243,238,230,.06),transparent);border-radius:10px;padding-left:8px;margin-left:-8px}
-.tests li.decides .name::after{content:"decides the verdict";margin-left:10px;font-family:var(--mono);font-size:.68rem;color:var(--bone-3);font-weight:400}
+.tests li.decides{order:-1;flex-basis:100%;max-width:100%;border-color:color-mix(in srgb,var(--v) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--v) 12%,transparent),transparent)}
+.tests li.decides .name::after{content:"decides the verdict";display:block;margin-top:4px;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--bone-3);font-weight:400}
 
-#spectro{width:100%;height:180px;display:block;border-radius:12px;background:#070a1a}
+#spectro{width:100%;height:200px;display:block;border-radius:14px;background:#070a1a}
 .spec-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--bone-3);margin-top:6px}
-dl.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:22px 0 0;font-size:var(--t-s)}
-dl.facts dt{color:var(--bone-3)}
-dl.facts dd{margin:0;font-family:var(--mono);font-size:.78rem;align-self:center}
+dl.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0;font-size:var(--t-s)}
+dl.facts > div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(243,238,230,.03)}
+dl.facts dt{color:var(--bone-3);font-size:.72rem}
+dl.facts dd{margin:0;font-family:var(--mono);font-size:.78rem}
 
-.limits{color:var(--bone-2);font-size:var(--t-s);max-width:70ch;margin:0}
+.limits{color:var(--bone-2);font-size:var(--t-s);max-width:70ch;margin:0 auto;text-wrap:pretty}
 .actions{margin-top:30px}
+#stage-result .row{justify-content:center}
+body.on-result .hud-bottom{opacity:0;pointer-events:none}
+
+/* verdict glitch (Suspicious only) + typewriter caret */
+.verdict-word{position:relative}
+.verdict-word.glitch::before,.verdict-word.glitch::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;pointer-events:none;opacity:0}
+.verdict-word.glitch{animation:vshake .45s steps(1) .3s 2}
+.verdict-word.glitch::before{color:var(--teal);animation:vg1 .45s steps(1) .3s 3}
+.verdict-word.glitch::after{color:var(--violet);animation:vg2 .45s steps(1) .3s 3}
+@keyframes vshake{0%{transform:translate(2px,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,0)}100%{transform:none}}
+@keyframes vg1{0%{opacity:.9;transform:translate(-6px,0);clip-path:inset(0 0 66% 0)}25%{opacity:.9;transform:translate(5px,0);clip-path:inset(40% 0 34% 0)}50%{opacity:.9;transform:translate(-4px,0);clip-path:inset(74% 0 4% 0)}75%{opacity:.9;transform:translate(6px,0);clip-path:inset(18% 0 60% 0)}100%{opacity:0;clip-path:inset(0 0 100% 0)}}
+@keyframes vg2{0%{opacity:.9;transform:translate(6px,0);clip-path:inset(58% 0 12% 0)}25%{opacity:.9;transform:translate(-5px,0);clip-path:inset(8% 0 72% 0)}50%{opacity:.9;transform:translate(4px,0);clip-path:inset(30% 0 46% 0)}75%{opacity:.9;transform:translate(-6px,0);clip-path:inset(82% 0 0 0)}100%{opacity:0;clip-path:inset(0 0 100% 0)}}
+.typing::after{content:"";display:inline-block;width:.45ch;height:1em;margin-left:2px;vertical-align:-.12em;background:currentColor;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
 
 /* staged reveal of the result — the one orchestrated moment */
 .reveal{opacity:0;transform:translateY(10px)}
 .revealed .reveal{opacity:1;transform:none;transition:opacity .7s ease, transform .7s ease;transition-delay:calc(var(--i,0) * 110ms)}
 
 /* ---------- about ---------- */
-.about{max-width:980px}
+.about{max-width:980px;margin:0 auto}
 .about h1{margin-top:4vh}
 table.rel{width:100%;border-collapse:collapse;font-size:var(--t-s);margin-top:8px}
 table.rel th,table.rel td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -271,7 +333,7 @@ ul.plain li{padding:3px 0}
 .veil p{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:500;letter-spacing:-.02em;margin:0}
 
 @media (max-width:820px){
-  .verdict-head,.two{grid-template-columns:1fr}
+  .two{grid-template-columns:minmax(0,1fr)}
   .hud-bottom{flex-direction:column;align-items:flex-start;gap:8px}
   .credit{text-align:left}
   main{padding-bottom:150px}
@@ -297,8 +359,10 @@ ul.plain li{padding:3px 0}
 }
 @media (prefers-reduced-motion:reduce){
   .lens.drag::before{animation:none}
+  .verdict-word.glitch,.verdict-word.glitch::before,.verdict-word.glitch::after{animation:none}
+  .typing::after{animation:none}
   .revealed .reveal{transition:none}
-  .gauge-marker{transition:none}
+  .dial-arc{transition:none} .dial-sweep.go,.revealed .dial,.seg,.tests li{animation:none}
 }
 @media print{
   body{background:#fff;color:#111}
@@ -349,12 +413,12 @@ ul.plain li{padding:3px 0}
               <svg viewBox="0 0 28 28" fill="none"><path d="M3 14h2M7 9v10M11 5v18M15 10v8M19 7v14M23 12v4M25 14h0" stroke="var(--bone)" stroke-width="1.8" stroke-linecap="round"/></svg>
             </span>
             <span>
-              <strong>Drop an audio file here</strong>
+              <strong>Drop an audio or video file here</strong>
               <span>or <u>browse your files</u></span>
             </span>
           </label>
-          <input type="file" id="file" class="sr-only" accept=".wav,.mp3,.flac,.ogg,.m4a,.mp4,audio/*,video/mp4">
-          <p class="hint">WAV, MP3, FLAC, OGG, M4A or MP4. Between 2 and 30 seconds, up to 19 MB. Your file is deleted after it's checked.</p>
+          <input type="file" id="file" class="sr-only" accept=".wav,.mp3,.flac,.ogg,.m4a,.mp4,.mov,audio/*,video/mp4,video/quicktime">
+                    <p class="hint">Audio (WAV, MP3, FLAC, OGG, M4A) or video (MP4, MOV). Between 2 and 30 seconds, up to 100 MB. For videos, only the sound is checked. Your file is deleted after it's checked.</p>
           <button type="button" class="libtoggle" id="libToggle" aria-expanded="false" aria-controls="library">
             <span class="chev" aria-hidden="true">›</span><span>No file handy? <u>Try one from our sample library</u></span>
           </button>
@@ -371,6 +435,7 @@ ul.plain li{padding:3px 0}
           </div>
         </div>
 
+        
         <div class="loaded" id="loaded" hidden>
           <div class="fileline">
             <strong id="fname">recording.wav</strong>
@@ -415,25 +480,41 @@ ul.plain li{padding:3px 0}
     <article class="sheet" id="stage-result" hidden aria-live="polite">
       <p class="banner" id="demoBanner" hidden>Sample result for previewing the design. This is not an analysis of your file.</p>
 
-      <div class="verdict-head">
+      <div class="verdict-hero">
         <div class="reveal" style="--i:0">
+          <p class="eyebrow">Verdict</p>
+          <div class="dial" aria-hidden="true">
+            <svg viewBox="0 0 240 240">
+              <g transform="rotate(-90 120 120)">
+                <circle class="dial-track" cx="120" cy="120" r="100"/>
+                <circle class="dial-band g" id="bandG" cx="120" cy="120" r="100"/>
+                <circle class="dial-band i" id="bandI" cx="120" cy="120" r="100"/>
+                <circle class="dial-band s" id="bandS" cx="120" cy="120" r="100"/>
+                <circle class="dial-arc" id="dialArc" cx="120" cy="120" r="100"/>
+              </g>
+              <line class="dial-tick" id="tick1" x1="120" y1="8" x2="120" y2="30"/>
+              <line class="dial-tick" id="tick2" x1="120" y1="8" x2="120" y2="30"/>
+              <circle class="dial-inner" cx="120" cy="120" r="78"/>
+            </svg>
+            <span class="dial-sweep" id="dialSweep"></span>
+            <div class="dial-center"><b id="gRead">0%</b><span>synthetic<br>likelihood</span></div>
+          </div>
+        </div>
+        <div class="reveal" style="--i:1">
           <p class="verdict-word" id="vWord">Suspicious</p>
           <p class="verdict-sub" id="vReason"></p>
           <p class="known" id="vKnown" hidden></p>
         </div>
-        <div class="reveal" style="--i:1">
+        <div class="cause-card reveal" style="--i:2">
+          <p class="eyebrow">Most likely cause</p>
           <p class="cause" id="vCause"></p>
           <p class="cause-note">Most likely cause, based on the pattern of flagged seconds and test results.</p>
         </div>
-      </div>
-
-      <div class="gauge reveal" style="--i:2">
-        <div class="gauge-bar"><span class="gauge-marker" id="gMarker"></span></div>
-        <div class="gauge-scale"><span>Genuine</span><span>Inconclusive</span><span>Suspicious</span></div>
-        <div class="gauge-read">synthetic likelihood <b id="gRead">0%</b></div>
+        <div class="legend reveal" style="--i:2" id="legend"></div>
       </div>
 
       <section class="block reveal" style="--i:3" aria-labelledby="h-tl">
+        <p class="eyebrow">01 · Timeline</p>
         <h2 id="h-tl">Second by second</h2>
         <p class="sub">Each bar is a 1-second window, checked every half second. Bars above the line look synthetic. Click anywhere to listen from that point.</p>
         <div class="timeline-wrap">
@@ -446,11 +527,13 @@ ul.plain li{padding:3px 0}
 
       <section class="block two reveal" style="--i:4">
         <div>
+          <p class="eyebrow">02 · Evidence</p>
           <h2>Tests we ran</h2>
           <p class="sub">The model decides the verdict. The other tests explain what it heard.</p>
           <ul class="tests" id="tests"></ul>
         </div>
         <div>
+          <p class="eyebrow">03 · Frequencies</p>
           <h2>Spectrogram</h2>
           <p class="sub">Brightness shows loudness at each pitch over time. Flagged seconds are outlined.</p>
           <canvas id="spectro" aria-label="Spectrogram of the recording, 0 to 8 kHz"></canvas>
@@ -460,6 +543,7 @@ ul.plain li{padding:3px 0}
       </section>
 
       <section class="block reveal" style="--i:5">
+        <p class="eyebrow">04 · Limits</p>
         <h2>What this result can't tell you</h2>
         <p class="limits">This is an estimate, not proof. Timestamps are accurate to about half a second. Edits shorter than half a second, heavy background music or noise, and voices from AI generators the model hasn't seen can all lead to wrong results. For anything important, like a payment request, call the person back on a number you trust.</p>
         <div class="row actions">
@@ -473,7 +557,7 @@ ul.plain li{padding:3px 0}
   <!-- ============ ABOUT ============ -->
   <div class="view about" id="view-about" hidden>
     <h1>How reliable is it?</h1>
-    <p class="lede">The detector was trained on open, consented data and tested at five levels of difficulty. Each level is harder than the last, so expect the numbers to drop.</p>
+    <p class="lede">The detector was trained on open, consented data and tested three ways: on held-back clips, on voices it never heard, and on clips with a fake part hidden at a known time.</p>
 
     <div class="sheet">
       <h2>Results by test level</h2>
@@ -497,7 +581,7 @@ ul.plain li{padding:3px 0}
         </div>
         <div>
           <h2>Trained on</h2>
-          <p class="sub" id="aboutModel">ASVspoof 2019 Logical Access, train split, balanced to 2,500 genuine and 2,500 synthetic clips, cut into 1-second chunks.</p>
+          <p class="sub" id="aboutModel">ASVspoof 2019 Logical Access, train split, balanced to 2,000 genuine and 2,000 synthetic clips, cut into 1-second chunks.</p>
           <h2 style="margin-top:22px">Known limits</h2>
           <ul class="plain" id="aboutLimits">
             <li>Training speech is English only.</li>
@@ -512,7 +596,6 @@ ul.plain li{padding:3px 0}
         <h2>Data sources</h2>
         <ul class="plain">
           <li><a href="https://datashare.ed.ac.uk/handle/10283/3336" target="_blank" rel="noopener">ASVspoof 2019</a>, Edinburgh DataShare, Open Data Commons Attribution License</li>
-          <li><a href="https://deepfake-demo.aisec.fraunhofer.de/in_the_wild" target="_blank" rel="noopener">In-the-Wild</a>, Fraunhofer AISEC, used for testing only</li>
           <li>Team recordings, made with each speaker's consent</li>
         </ul>
       </section>
@@ -540,16 +623,17 @@ ul.plain li{padding:3px 0}
    CONFIG — point this at your FastAPI server
    ========================================================= */
 const CONFIG = {
-  // same server when the page comes from api.py; localhost:8000 when opened as a file or from another port
+  // Served by api.py at http://localhost:8000 -> same address, so "" works.
+  // Opened any other way (e.g. VS Code Live Server) -> talk to localhost:8000.
   API_BASE: (location.protocol === "file:" || location.port === "5500") ? "http://localhost:8000" : "",
   ANALYZE_PATH: "/analyze",
   MODEL_INFO_PATH: "/model-info",
-  ALLOWED: ["wav","mp3","flac","ogg","m4a","mp4"],
-  MAX_MB: 19,
+  ALLOWED: ["wav","mp3","flac","ogg","m4a","mp4","mov"],
+  MAX_MB: 100,          // videos are bigger than audio
   MIN_S: 2,
   MAX_S: 30,
-  THRESH: { genuine: 0.45, suspicious: 0.5 },    // overwritten by the backend's tuned thresholds on every result
-  TIMEOUT_MS: 60000
+  THRESH: { genuine: 0.35, suspicious: 0.65 },   // replaced by the tuned values the backend sends
+  TIMEOUT_MS: 180000      // a hosted container can take ~1 min to wake up
 };
 const DEMO = new URLSearchParams(location.search).has("demo");
 
@@ -1079,6 +1163,7 @@ function setState(name){ document.querySelector(".state-name").textContent = nam
 function show(stage){
   ["upload","probe","result"].forEach(s => $("#stage-"+s).hidden = s !== stage);
   if (stage === "upload") requestAnimationFrame(fitHeading);
+  document.body.classList.toggle("on-result", stage === "result");
   scrollTo({ top:0, behavior: reduceMotion ? "auto" : "smooth" });
 }
 function go(view){
@@ -1120,7 +1205,7 @@ async function takeFile(file){
   showError(err, "");
   const x = ext(file.name);
   if (!CONFIG.ALLOWED.includes(x)){
-    return showError(err, `This file is .${x || "unknown"}. Upload a WAV, MP3, FLAC, OGG, M4A or MP4 file.`);
+    return showError(err, `This file is .${x || "unknown"}. Upload a WAV, MP3, FLAC, OGG, M4A, MP4 or MOV file.`);
   }
   if (file.size > CONFIG.MAX_MB * 1024 * 1024){
     return showError(err, `This file is ${(file.size/1048576).toFixed(1)} MB. Upload a file of ${CONFIG.MAX_MB} MB or less.`);
@@ -1156,7 +1241,6 @@ function resetUpload(){
   $("#pick").hidden = false; $("#loaded").hidden = true;
   current = null; setState("idle"); field.set({ mood:"idle", energy:0 });
 }
-
 
 /* =========================================================
    SAMPLE LIBRARY: 25 labelled clips the visitor can try with one click
@@ -1404,26 +1488,76 @@ async function analyse(){
 
 /* Accept a few reasonable shapes from the backend and fill gaps. */
 function normalise(r){
-  if (r.thresholds && r.thresholds.flag !== undefined)      // keep the chart line in sync with thresholds.json
-    CONFIG.THRESH = { genuine: +r.thresholds.review, suspicious: +r.thresholds.flag };
-  const p = r.fake_probability ?? r.confidence ?? r.probability ?? 0;
+  // use the thresholds the model was tuned with (sent by api.py from metrics.json)
+  if (r.thresholds){ CONFIG.THRESH = { genuine: +r.thresholds.review, suspicious: +r.thresholds.flag }; }
+  const p = r.fake_probability ?? r.peak_fake_probability ?? r.confidence ?? 0;
   const v = (r.verdict || (p > CONFIG.THRESH.suspicious ? "SUSPICIOUS" : p < CONFIG.THRESH.genuine ? "GENUINE" : "INCONCLUSIVE")).toUpperCase();
+  const cause = typeof r.root_cause === "string" ? { label: r.root_cause } : (r.root_cause || null);
   return {
     verdict: v,
     fake_probability: p,
     reason: r.reason || "",
-    root_cause: r.root_cause || null,
+    root_cause: cause,
     timeline: (r.timeline || []).map(w => ({ start:+w.start, end:+w.end, score: w.smoothed ?? w.score ?? null })),
     segments: r.segments || [],
-    tests: r.tests || [],
+    // api.py says "warn" for a flagged test; this page draws "flag"
+    tests: (r.tests || []).map(t => ({ ...t, status: t.status === "warn" ? "flag" : t.status })),
     file: r.file || {},
-    report_url: r.report_url || null
+    report_url: r.report_url || null,
+    report_pdf_base64: r.report_pdf_base64 || null
   };
 }
 
 /* =========================================================
    RESULT
    ========================================================= */
+/* count a percentage up in step with the gauge marker (same easing feel) */
+function countUp(el, target, ms, delay){
+  cancelAnimationFrame(el._raf); clearTimeout(el._to);
+  if (!ms){ el.textContent = target + "%"; return; }
+  el.textContent = "0%";
+  el._to = setTimeout(() => {
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * e) + "%";
+      if (k < 1) el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
+  }, delay);
+}
+/* type a sentence out letter by letter; reserves its final height first so nothing jumps */
+function typeText(el, text, delay){
+  cancelAnimationFrame(el._ti); clearTimeout(el._to); el.classList.remove("typing");
+  el.style.minHeight = ""; el.textContent = text;
+  if (!delay){ return; }
+  el.style.minHeight = el.offsetHeight + "px";
+  el.textContent = ""; el.classList.add("typing");
+  el._to = setTimeout(() => {
+    const t0 = performance.now(), total = Math.min(1600, Math.max(700, text.length * 18));   // ~1.2 s, by the clock
+    const step = now => {
+      const n = Math.min(text.length, Math.ceil((now - t0) / total * text.length));
+      el.textContent = text.slice(0, n);
+      if (n < text.length) el._ti = requestAnimationFrame(step);
+      else setTimeout(() => el.classList.remove("typing"), 900);
+    };
+    el._ti = requestAnimationFrame(step);
+  }, delay);
+}
+
+/* Climate Crisis is very wide: shrink the verdict word so the longest one ("Inconclusive") fits its column */
+function fitVerdict(){
+  const vw = document.getElementById("vWord");
+  if (!vw || !vw.offsetParent) return;
+  vw.style.fontSize = "";
+  const max = parseFloat(getComputedStyle(vw).fontSize), room = vw.parentElement.clientWidth;
+  vw.style.fontSize = "100px";
+  const w = vw.scrollWidth;
+  vw.style.fontSize = Math.min(max, 100 * room / w * 0.98).toFixed(2) + "px";
+}
+addEventListener("resize", fitVerdict);
+document.fonts?.ready.then(fitVerdict);
+
 function renderResult(r, demo){
   lastResult = r;
   const sheet = $("#stage-result");
@@ -1431,15 +1565,20 @@ function renderResult(r, demo){
   show("result"); setState("verdict");
   $("#demoBanner").hidden = !demo;
   sheet.style.setProperty("--v", VCOL[r.verdict] || "var(--bone)");
-  $("#vWord").textContent = r.verdict.charAt(0) + r.verdict.slice(1).toLowerCase();
-  $("#vReason").textContent = r.reason;
+  const word = r.verdict.charAt(0) + r.verdict.slice(1).toLowerCase();
+  const vw = $("#vWord");
+  vw.textContent = word; vw.dataset.t = word;
+  fitVerdict();
+  vw.classList.remove("glitch");
+  if (r.verdict === "SUSPICIOUS" && !reduceMotion){ void vw.offsetWidth; vw.classList.add("glitch"); }
+  typeText($("#vReason"), r.reason, reduceMotion ? 0 : 650);
   showKnownAnswer(demo ? null : r);
   const cause = r.root_cause?.label || (r.verdict === "GENUINE" ? "No signs of manipulation" : r.verdict === "INCONCLUSIVE" ? "Not enough evidence either way" : "AI-generated speech");
   $("#vCause").textContent = cause;
   if (r.root_cause?.explanation) $(".cause-note").textContent = r.root_cause.explanation;
   else $(".cause-note").textContent = "Most likely cause, based on the pattern of flagged seconds and test results.";
-  $("#gRead").textContent = Math.round(r.fake_probability*100) + "%";
-  $("#gMarker").style.left = "0%";
+  countUp($("#gRead"), Math.round(r.fake_probability*100), reduceMotion ? 0 : 1400, reduceMotion ? 0 : 250);
+  setDial(r);
 
   // tests
   const icon = s => s === "flag"
@@ -1448,8 +1587,8 @@ function renderResult(r, demo){
     ? '<svg class="ic" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#7FE0C3" stroke-width="1.6"/><path d="m7.5 11.3 2.4 2.4 4.6-5" fill="none" stroke="#7FE0C3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     : '<svg class="ic" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.5" fill="none" stroke="rgba(243,238,230,.5)" stroke-width="1.6"/><path d="M7.5 11h7" stroke="rgba(243,238,230,.5)" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const ul = $("#tests"); ul.innerHTML = "";
-  r.tests.forEach(t => {
-    const li = document.createElement("li");
+  r.tests.forEach((t, k) => {
+    const li = document.createElement("li"); li.style.setProperty("--k", k);
     li.className = (t.status || "info") + (t.id === "ml" ? " decides" : "");
     li.innerHTML = `${icon(t.status)}<div><div class="name"></div><div class="detail"></div></div>`;
     li.querySelector(".name").textContent = t.name;
@@ -1481,7 +1620,7 @@ function renderResult(r, demo){
     ["Windows scored", String(r.timeline.filter(w => w.score !== null).length)]
   ];
   $("#facts").innerHTML = "";
-  facts.forEach(([k,v]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; $("#facts").append(dt, dd); });
+  facts.forEach(([k,v]) => { const box = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; box.append(dt, dd); $("#facts").append(box); });
 
   // axis labels
   const total = dur || (r.timeline.at(-1)?.end ?? 0);
@@ -1494,10 +1633,45 @@ function renderResult(r, demo){
 
   requestAnimationFrame(() => {
     sheet.classList.add("revealed");
-    drawTimeline(r, 0);
+    animateTimeline(r);
     drawSpectrogram($("#spectro"), current?.buffer, r);
-    setTimeout(() => $("#gMarker").style.left = (r.fake_probability*100).toFixed(1) + "%", reduceMotion ? 0 : 250);
   });
+}
+
+/* likelihood dial: coloured threshold bands, animated arc, one radar sweep, and a legend */
+function setDial(r){
+  const C = 2 * Math.PI * 100, g1 = CONFIG.THRESH.genuine, g2 = CONFIG.THRESH.suspicious;
+  const band = (el, a, b) => { el.style.strokeDasharray = `${(b - a) * C} ${C}`; el.style.strokeDashoffset = `${-a * C}`; };
+  band($("#bandG"), 0, g1); band($("#bandI"), g1, g2); band($("#bandS"), g2, 1);
+  $("#tick1").setAttribute("transform", `rotate(${g1 * 360} 120 120)`);
+  $("#tick2").setAttribute("transform", `rotate(${g2 * 360} 120 120)`);
+  const arc = $("#dialArc"), p = Math.max(.004, Math.min(1, r.fake_probability));
+  arc.style.transition = "none"; arc.style.strokeDasharray = `${C} ${C}`; arc.style.strokeDashoffset = C;
+  void arc.getBoundingClientRect();
+  setTimeout(() => { arc.style.transition = ""; arc.style.strokeDashoffset = C * (1 - p); }, reduceMotion ? 0 : 250);
+  const sw = $("#dialSweep"); sw.classList.remove("go"); void sw.offsetWidth; if (!reduceMotion) sw.classList.add("go");
+  const pct = x => Math.round(x * 100);
+  const items = [
+    ["GENUINE", "var(--genuine)", `Genuine below ${pct(g1)}%`],
+    ["INCONCLUSIVE", "var(--inconclusive)", `Inconclusive ${pct(g1)}–${pct(g2)}%`],
+    ["SUSPICIOUS", "var(--suspicious)", `Suspicious above ${pct(g2)}%`]
+  ];
+  $("#legend").innerHTML = items.map(([v, c, t]) => `<span class="${r.verdict === v ? "on" : ""}" style="--c:${c}"><i></i>${t}</span>`).join("");
+}
+
+/* timeline intro: bars grow left to right behind a scanning line */
+let tlGrow = 1;
+function animateTimeline(r){
+  cancelAnimationFrame(animateTimeline.raf);
+  if (reduceMotion){ tlGrow = 1; drawTimeline(r, 0); return; }
+  tlGrow = 0; drawTimeline(r, 0);
+  const t0 = performance.now() + 450, ms = 1300;
+  const step = now => {
+    tlGrow = Math.max(0, Math.min(1, (now - t0) / ms));
+    drawTimeline(r, 0);
+    if (tlGrow < 1) animateTimeline.raf = requestAnimationFrame(step);
+  };
+  animateTimeline.raf = requestAnimationFrame(step);
 }
 
 function drawTimeline(r, progress){
@@ -1520,22 +1694,34 @@ function drawTimeline(r, progress){
   }
   // windows: draw each window's centre as a bar (hop 0.5 s)
   const bw = Math.max(3, X(.5) - 3);
-  r.timeline.forEach(win => {
+  const nWin = Math.max(1, r.timeline.length);
+  r.timeline.forEach((win, i) => {
     const cx = X((win.start + win.end)/2);
     if (win.score === null){ g.fillStyle = "rgba(243,238,230,.18)"; g.fillRect(cx-bw/2, base-2, bw, 2); return; }
     const s = win.score;
+    const k = Math.max(0, Math.min(1, (tlGrow - i / nWin * .7) / .3)), grow = 1 - Math.pow(1 - k, 3);
+    if (grow <= 0) return;
     g.fillStyle = s > CONFIG.THRESH.suspicious ? "#FF6B4A" : s < CONFIG.THRESH.genuine ? "#7FE0C3" : "#F2C14E";
-    g.globalAlpha = .9; roundRect(g, cx-bw/2, Y(s), bw, base-Y(s), 3); g.globalAlpha = 1;
+    const top2 = base - s * grow * (base - top);
+    g.globalAlpha = .9; roundRect(g, cx-bw/2, top2, bw, base-top2, 3); g.globalAlpha = 1;
   });
+  // scanning line while the bars grow
+  if (tlGrow > 0 && tlGrow < 1){
+    const sx = Math.min(1, tlGrow / .7) * w;
+    const grd = g.createLinearGradient(sx - 40, 0, sx, 0);
+    grd.addColorStop(0, "rgba(243,238,230,0)"); grd.addColorStop(1, "rgba(243,238,230,.16)");
+    g.fillStyle = grd; g.fillRect(sx - 40, 0, 40, h);
+    g.fillStyle = "rgba(243,238,230,.85)"; g.fillRect(sx, 0, 1.5, h);
+  }
   // threshold line
   g.strokeStyle = "rgba(243,238,230,.55)"; g.setLineDash([5,5]);
   g.beginPath(); g.moveTo(0, Y(CONFIG.THRESH.suspicious)+.5); g.lineTo(w, Y(CONFIG.THRESH.suspicious)+.5); g.stroke(); g.setLineDash([]);
-  g.fillStyle = "rgba(243,238,230,.7)"; g.font = "11px 'IBM Plex Mono', monospace"; g.textAlign = "right";
-  g.fillText("suspicious above " + CONFIG.THRESH.suspicious, w-4, Y(CONFIG.THRESH.suspicious)-6);
+  g.fillStyle = "rgba(243,238,230,.7)"; g.font = "10px 'AWAAZ Mono', 'Martian Mono', monospace"; g.textAlign = "right";
+  g.fillText("suspicious above " + CONFIG.THRESH.suspicious.toFixed(2), w-4, Y(CONFIG.THRESH.suspicious)-6);
   // playhead
   if (progress > 0){ g.fillStyle = "#F3EEE6"; g.fillRect(progress*w, 0, 1.5, h); }
 }
-function roundRect(g,x,y,w,h,r){ r=Math.min(r,h/2,w/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.lineTo(x+w,y+h); g.lineTo(x,y+h); g.arcTo(x,y,x+w,y,r); g.closePath(); g.fill(); }
+function roundRect(g,x,y,w,h,r){ if (w<=0||h<=0) return; r=Math.min(r,h/2,w/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.lineTo(x+w,y+h); g.lineTo(x,y+h); g.arcTo(x,y,x+w,y,r); g.closePath(); g.fill(); }
 
 // timeline hover + click
 (() => {
@@ -1559,7 +1745,7 @@ function roundRect(g,x,y,w,h,r){ r=Math.min(r,h/2,w/2); g.beginPath(); g.moveTo(
 function drawSpectrogram(cv, buffer, r){
   const [g, w, h] = fit(cv);
   g.fillStyle = "#070a1a"; g.fillRect(0,0,w,h);
-  if (!buffer){ g.fillStyle = "rgba(243,238,230,.5)"; g.font = "13px 'Bricolage Grotesque', sans-serif"; g.fillText("Spectrogram isn't available for this file in your browser.", 14, h/2); return; }
+  if (!buffer){ g.fillStyle = "rgba(243,238,230,.5)"; g.font = "13px 'AWAAZ Text', 'Schibsted Grotesk', sans-serif"; g.fillText("Spectrogram isn't available for this file in your browser.", 14, h/2); return; }
   const data = buffer.getChannelData(0), sr = buffer.sampleRate, N = 512;
   const cols = Math.min(Math.floor(w), 700), hop = Math.max(1, Math.floor((data.length - N)/cols));
   const bins = Math.min(N/2, Math.floor(8000 / (sr/N)));
@@ -1609,23 +1795,29 @@ addEventListener("resize", () => {
 
 $("#againBtn").addEventListener("click", () => { audio.pause(); lastResult = null; show("upload"); resetUpload(); });
 $("#reportBtn").addEventListener("click", async () => {
-  // Stateless: send the result back, get a PDF (works on Vercel / any multi-instance host), save it as a file.
-  const raw = window.__lastRaw;
-  if (raw && !DEMO) {
+  const base = (current?.file.name || "recording").replace(/\.[^.]+$/, "");
+  const save = blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "AWAAZ_report_" + base + ".pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  if (lastResult?.report_pdf_base64){
+    save(new Blob([Uint8Array.from(atob(lastResult.report_pdf_base64), c => c.charCodeAt(0))], { type:"application/pdf" }));
+    return;
+  }
+  // stateless: send the result back, get the PDF (works on Vercel, Cloudflare and any multi-instance host)
+  if (window.__lastRaw && !DEMO){
     try {
       const res = await fetch(CONFIG.API_BASE + "/report", {
-        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(raw)});
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(window.__lastRaw)});
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      const base = (raw.file && raw.file.name ? raw.file.name : "recording").replace(/\.[^.]+$/, "");
-      a.href = url; a.download = `AWAAZ_report_${base}.pdf`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      save(await res.blob());
       return;
-    } catch (e) { /* fall through to print */ }
+    } catch (e) { /* fall through */ }
   }
-  window.print();   // fallback: browser "Save as PDF" gives a clean one-page report via the print styles
+  if (lastResult?.report_url) window.open(lastResult.report_url.startsWith("http") ? lastResult.report_url : CONFIG.API_BASE + lastResult.report_url, "_blank");
+  else window.print();   // browser "Save as PDF" gives a clean one-page report via the print styles
 });
 
 /* =========================================================
@@ -1635,12 +1827,13 @@ let aboutLoaded = false;
 const LEVELS = [
   ["level1", "Same speakers", "20% of training clips held back, split by clip"],
   ["level2", "New speakers", "ASVspoof 2019 dev set, voices the model never heard"],
-  ["level2b","New fake methods", "ASVspoof 2019 eval set, AI voice systems not seen in training"],
   ["level3", "Finding the seconds", "Spliced clips with a fake part at a known time"],
-  ["level4", "Real-world audio", "In-the-Wild subset, internet recordings"]
+  ["false_alarms", "False alarms", "Purely genuine clips from new speakers that got flagged"]
 ];
-function fmtLevel(m){
+function fmtLevel(m, key){
   if (!m) return '<span class="pending">Not measured yet</span>';
+  if (key === "false_alarms") return `${m.false_alarms} of ${m.n_genuine} genuine clips flagged`;
+  if (m.detected !== undefined) return `found ${m.detected} of ${m.n_spliced}, average error ${(+m.avg_error_s).toFixed(2)} s`;
   if (m.found !== undefined) return `found ${m.found} of ${m.total}, average error ${(+m.avg_error).toFixed(1)} s`;
   const parts = [];
   if (m.accuracy !== undefined) parts.push(`accuracy ${(m.accuracy*100).toFixed(1)}%`);
@@ -1658,13 +1851,16 @@ async function loadAbout(){
   const body = $("#relBody"); body.innerHTML = "";
   LEVELS.forEach(([key, name, what]) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${name}</td><td>${what}</td><td class="num">${fmtLevel(info?.metrics?.[key])}</td>`;
+    const m = info?.metrics ?? info;            // api.py sends metrics.json at the top level
+    const val = key === "false_alarms" ? m?.level3 : m?.[key];
+    tr.innerHTML = `<td>${name}</td><td>${what}</td><td class="num">${fmtLevel(val, key)}</td>`;
     body.appendChild(tr);
   });
   $("#aboutSrc").textContent = info
-    ? "Measured by evaluate.py and served by the model server."
+    ? "Measured by the training notebook on Kaggle and served by the model server. Clip-level results."
     : `Results appear here once the model server at ${CONFIG.API_BASE} is running and serves results/metrics.json.`;
-  if (info?.model) $("#aboutModel").textContent = info.model;
+  if (info?.model) $("#aboutModel").textContent =
+    `ASVspoof 2019 Logical Access, train split, balanced to 2,000 genuine and 2,000 synthetic clips, cut into 1-second chunks (${(info.n_train_chunks ?? "").toLocaleString()} used for training). Model: ${info.model}.`;
   if (info?.limitations?.length){ const ul = $("#aboutLimits"); ul.innerHTML = ""; info.limitations.forEach(l => { const li = document.createElement("li"); li.textContent = l; ul.appendChild(li); }); }
   aboutLoaded = !!info;
 }

@@ -48,7 +48,7 @@ except ImportError:
 
 FULL_BAND_DB = -40.0
 LOW_BITRATE_KBPS = 96
-LOSSY_EXT = {".mp3", ".m4a", ".mp4", ".ogg"}
+LOSSY_EXT = {".mp3", ".m4a", ".mp4", ".mov", ".ogg"}
 BAND_LIMIT_HZ = 7000.0          # must match models/v1_1/features.py (BAND_LIMIT_HZ)
 _SOS = butter(10, BAND_LIMIT_HZ, btype="low", fs=SR, output="sos")
 

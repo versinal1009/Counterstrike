@@ -39,7 +39,8 @@ from report import build_pdf  # noqa: E402
 
 MODELS_DIR = os.environ.get("MODELS_DIR", os.path.join(ROOT, "models"))
 RESULTS_DIR = os.environ.get("RESULTS_DIR", os.path.join(ROOT, "results"))
-MAX_BYTES = 19 * 1024 * 1024        # Vercel accepts up to 20 MiB with VERCEL_SUPPORT_LARGE_REQUEST_BODY=1
+# 100 MB (videos are big). Note: Vercel itself stops uploads above 20 MiB (with VERCEL_SUPPORT_LARGE_REQUEST_BODY=1).
+MAX_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "100")) * 1024 * 1024
 
 app = FastAPI(title="Deepfake voice detector")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -111,10 +112,10 @@ async def analyze(file: UploadFile = File(...)):
     name = file.filename or "upload"
     ext = os.path.splitext(name)[1].lower()
     if ext not in ALLOWED_EXT:
-        raise HTTPException(400, "Unsupported format. Please upload WAV, MP3, FLAC, OGG, M4A or MP4.")
+        raise HTTPException(400, "Unsupported format. Please upload WAV, MP3, FLAC, OGG, M4A, MP4 or MOV.")
     data = await file.read()
     if len(data) > MAX_BYTES:
-        raise HTTPException(413, "File is larger than 19 MB.")
+        raise HTTPException(413, f"File is larger than {MAX_BYTES // (1024 * 1024)} MB.")
     if not data:
         raise HTTPException(400, "The file is empty.")
 
@@ -127,7 +128,7 @@ async def analyze(file: UploadFile = File(...)):
             y = load_audio(path)
         except Exception as e:
             print("load_audio failed:", repr(e), flush=True)   # real reason shows in the server terminal
-            hint = " M4A/MP4 need ffmpeg installed; or convert the file to WAV first." if ext in (".m4a", ".mp4") else ""
+            hint = " M4A/MP4/MOV need ffmpeg installed; or convert the file to WAV first." if ext in (".m4a", ".mp4", ".mov") else ""
             raise HTTPException(400, f"Couldn't read this audio file ({type(e).__name__}: {str(e)[:120]}).{hint}")
         y = y[: int(MAX_DURATION_S * SR)] if len(y) > MAX_DURATION_S * SR else y
         kbps = len(data) * 8 / max(len(y) / SR, 0.1) / 1000      # file bitrate, for lossy formats
