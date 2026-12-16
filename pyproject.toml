@@ -6,3 +6,7 @@ requires-python = ">=3.11"
 # Vercel: the FastAPI instance is `app` in api.py
 [tool.vercel]
 entrypoint = "api:app"
+
+# frontend/ and test_samples/ (61 MB of sample clips) are served from Vercel's CDN, not from the function bundle
+[tool.vercel.fastapi.static]
+exclude = true
